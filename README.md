@@ -408,6 +408,8 @@ scrollable pane's) and `components/sub-navigation.scss`.
 
 Each hub switches maintenance on with its own config value, `maintenance.enabled` (`MAINTENANCE_ENABLED`). `enabled` is required and must be a boolean; `createMaintenancePlugin()` throws a `TypeError` at start-up without it, so a hub that still passes only `availableFrom` fails to start rather than never entering maintenance.
 
+The maintenance page is rendered with `gtmId` off, so it loads no analytics and shows no cookie banner: the banner's form could not be saved while every request answers 503.
+
 `maintenance.availableFrom` (`MAINTENANCE_AVAILABLE_FROM`) is optional: the UK local date-time the service is back, in ISO 8601 form without an offset, e.g. `2026-11-19T09:00` or `2026-11-19T09:00:00`. Values with a `Z` or `+hh:mm` offset, and dates without a time, throw at start-up, whether or not maintenance is on, so a bad value is found before the switch is turned on. On its own it does nothing.
 
 ```js

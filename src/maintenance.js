@@ -83,7 +83,10 @@ function answerUnavailable(request, h, { availableFrom, retryAfter }) {
   const response = h
     .view(serviceUnavailable.view, {
       pageTitle: serviceUnavailable.pageTitle,
-      availableFrom
+      availableFrom,
+      // No analytics and so no cookie banner: its form could not be saved
+      // while every request is answered here.
+      gtmId: false
     })
     .code(statusCodes.serviceUnavailable)
 

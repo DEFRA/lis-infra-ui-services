@@ -145,6 +145,17 @@ describe('createMaintenancePlugin()', () => {
     expect(isAnsweredByMaintenance(response.request)).toBe(true)
   })
 
+  test('renders the page without analytics, so without the cookie banner', async () => {
+    // Arrange
+    await createServer({ enabled: true, availableFrom: '2026-11-16T09:00' })
+
+    // Act
+    const response = await server.inject({ method: 'GET', url: '/holdings' })
+
+    // Assert
+    expect(response.request.response.source.context.gtmId).toBe(false)
+  })
+
   test('tells clients when to retry with a Retry-After HTTP-date', async () => {
     // Arrange
     await createServer({ enabled: true, availableFrom: '2026-11-16T09:00' })
