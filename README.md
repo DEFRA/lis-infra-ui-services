@@ -250,7 +250,7 @@ The main entry point (`@defra/lis-infra-ui-services`) exports `buildMicrositePat
 | 401, 403      | `not-authorised`                                                                     |
 | anything else | `currently-unavailable` if the route declares a context, else `problem-with-service` |
 
-A 503 from a dependency (a service token that cannot be issued, an open circuit) is a problem with the service, not maintenance. The `service-unavailable` page is only rendered by the maintenance plugin below, which knows when the service is back.
+A 503 from a dependency (a service token that cannot be issued, an open circuit) is a problem with the service, not maintenance. The `service-unavailable` page is only rendered by the maintenance plugin below, while maintenance is switched on.
 
 5xx responses are logged at `error`, and 4xx responses other than 401, 403 and 404 at `warn`, each with the error object and the ECS fields `http.request.method`, `url.path` and `http.response.status_code`. Boom messages are logged, so application code must not put user-supplied text in them.
 
@@ -404,13 +404,21 @@ scrollable pane's) and `components/sub-navigation.scss`.
 
 ### Scheduled maintenance
 
-Each hub switches maintenance on with its own config value, `maintenance.availableFrom`: the UK local date-time the service is back, in ISO 8601 form without an offset, e.g. `2026-11-19T09:00` or `2026-11-19T09:00:00`. Values with a `Z` or `+hh:mm` offset, and dates without a time, throw at start-up. An empty value leaves the service running as normal.
+Each hub switches maintenance on with its own config value, `maintenance.enabled` (`MAINTENANCE_ENABLED`). `enabled` is required and must be a boolean; `createMaintenancePlugin()` throws a `TypeError` at start-up without it, so a hub that still passes only `availableFrom` fails to start rather than never entering maintenance.
+
+`maintenance.availableFrom` (`MAINTENANCE_AVAILABLE_FROM`) is optional: the UK local date-time the service is back, in ISO 8601 form without an offset, e.g. `2026-11-19T09:00` or `2026-11-19T09:00:00`. Values with a `Z` or `+hh:mm` offset, and dates without a time, throw at start-up, whether or not maintenance is on, so a bad value is found before the switch is turned on. On its own it does nothing.
 
 ```js
 // config.js
 maintenance: {
+  enabled: {
+    doc: 'Answers every page with the service unavailable page while true',
+    format: Boolean,
+    default: false,
+    env: 'MAINTENANCE_ENABLED'
+  },
   availableFrom: {
-    doc: 'UK local date-time the service is back from, without an offset; empty when not in maintenance',
+    doc: 'UK local date-time the service is back from, without an offset; optional, shown on the maintenance page',
     format: String,
     default: '',
     env: 'MAINTENANCE_AVAILABLE_FROM'
@@ -422,6 +430,7 @@ import { createMaintenancePlugin } from '@defra/lis-infra-ui-services/maintenanc
 
 await server.register(
   createMaintenancePlugin({
+    enabled: config.get('maintenance.enabled'),
     availableFrom: config.get('maintenance.availableFrom'),
     healthPath: '/health', // default
     assetPath: config.get('assetPath') // default '/public'
@@ -429,7 +438,7 @@ await server.register(
 )
 ```
 
-While `availableFrom` is set, every request except the health check and assets under `assetPath` gets the service unavailable page with a 503, showing the time as "9am on Thursday 19 November 2026" and carrying it in a `Retry-After` header.
+While `enabled` is true, every request except the health check and assets under `assetPath` gets the service unavailable page with a 503. It is answered in `onRequest`, before the session or sign-in is read, so the header shows no Sign out. With `availableFrom` the page shows the time as "9am on Thursday 19 November 2026" and carries it in a `Retry-After` header; without it the page says "You will be able to use the service later." and there is no `Retry-After`. Maintenance does not lift by itself when the time passes: it stays on until `enabled` is false.
 
 ### Cookies
 
@@ -569,7 +578,7 @@ Joi is not a dependency of this package: a journey only calls the schemas it is 
 
 ### Environment variables
 
-The package reads no environment variables itself. It takes all its settings from the `config` object the consuming app passes in. In the example above, `MAINTENANCE_AVAILABLE_FROM` is a variable the hub defines in its own config.
+The package reads no environment variables itself. It takes all its settings from the `config` object the consuming app passes in. In the example above, `MAINTENANCE_ENABLED` and `MAINTENANCE_AVAILABLE_FROM` are variables the hub defines in its own config.
 
 ## Prerequisites
 

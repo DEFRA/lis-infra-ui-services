@@ -184,6 +184,23 @@ describe('error pages', () => {
     )
   })
 
+  test('service unavailable says later when no time is given', () => {
+    // Arrange
+    const context = { pageTitle: 'Sorry, the service is unavailable' }
+
+    // Act
+    const html = render('error/service-unavailable.njk', context)
+
+    // Assert
+    expect(html).toContain(
+      '<h1 class="govuk-heading-l">Sorry, the service is unavailable</h1>'
+    )
+    expect(textOf(html)).toContain(
+      'You will be able to use the service later. Contact the British Cattle Movement Service (BCMS) if you need to speak to someone about your account.'
+    )
+    expect(html).not.toContain('You will be able to use the service from')
+  })
+
   test('currently unavailable shows the heading, the context sentence and the refresh line, and no link', () => {
     // Arrange
     const context = {
