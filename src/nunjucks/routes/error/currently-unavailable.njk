@@ -1,0 +1,11 @@
+{% extends 'layouts/page.njk' %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Sorry, there is a problem with the service</h1>
+      <p class="govuk-body">{{ context }} are currently unavailable.</p>
+      <p class="govuk-body">Refresh the page in your browser or try again later.</p>
+    </div>
+  </div>
+{% endblock %}

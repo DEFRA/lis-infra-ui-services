@@ -17,3 +17,8 @@ export const problemWithService = {
   view: 'error/problem-with-service',
   pageTitle: 'Sorry, there is a problem with the service'
 }
+
+export const currentlyUnavailable = {
+  view: 'error/currently-unavailable',
+  pageTitle: 'Sorry, there is a problem with the service'
+}

@@ -183,4 +183,43 @@ describe('error pages', () => {
       '<a class="govuk-link" href="https://example.com/contact">British Cattle Movement Service (BCMS)</a>'
     )
   })
+
+  test('currently unavailable shows the heading, the context sentence and the refresh line, and no link', () => {
+    // Arrange
+    const context = {
+      pageTitle: 'Sorry, there is a problem with the service',
+      context: 'Holding details'
+    }
+
+    // Act
+    const html = render('error/currently-unavailable.njk', context)
+
+    // Assert
+    expect(html).toContain(
+      '<title>Sorry, there is a problem with the service - Livestock Information</title>'
+    )
+    expect(html).toContain(
+      '<h1 class="govuk-heading-l">Sorry, there is a problem with the service</h1>'
+    )
+    expect(html).toContain(
+      '<p class="govuk-body">Holding details are currently unavailable.</p>'
+    )
+    expect(html).toContain(
+      '<p class="govuk-body">Refresh the page in your browser or try again later.</p>'
+    )
+    expect(html).not.toContain('<a ')
+    expect(html).not.toContain('govuk-button')
+  })
+
+  test('currently unavailable escapes the context', () => {
+    // Arrange
+    const context = { context: '<script>alert(1)</script>' }
+
+    // Act
+    const html = render('error/currently-unavailable.njk', context)
+
+    // Assert
+    expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
+    expect(html).not.toContain('<script>alert(1)</script>')
+  })
 })

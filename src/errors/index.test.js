@@ -9,7 +9,11 @@ const { logger } = vi.hoisted(() => ({
 
 vi.mock('@defra/lis-hubs-infra-core', () => ({ logger }))
 
-import { catchAll } from './index.js'
+import {
+  catchAll,
+  ERROR_CONTEXT_PLUGIN_NAME,
+  withErrorContext
+} from './index.js'
 
 function createToolkit() {
   const view = vi.fn(() => toolkit)
@@ -30,6 +34,17 @@ function createBoomRequest(statusCode, error = new Error('Mock error')) {
     response: Object.assign(error, { isBoom: true, output: { statusCode } })
   }
 }
+
+function createBoomRequestWithContext(statusCode, context) {
+  return {
+    ...createBoomRequest(statusCode),
+    route: {
+      settings: { plugins: { [ERROR_CONTEXT_PLUGIN_NAME]: { context } } }
+    }
+  }
+}
+
+const currentlyUnavailableTitle = 'Sorry, there is a problem with the service'
 
 afterEach(() => {
   vi.clearAllMocks()
@@ -264,4 +279,171 @@ test('catchAll logs the message of a plain 500 response whose source has one', (
 
   // Assert
   expect(logger.error.mock.calls[0][0].err.message).toBe('Something broke')
+})
+
+test('withErrorContext() adds the context to each route and keeps its other options and plugins', () => {
+  // Arrange
+  const handler = () => null
+  const routes = [
+    { method: 'GET', path: '/one', handler },
+    {
+      method: 'POST',
+      path: '/two',
+      options: { auth: false, handler, plugins: { crumb: false } }
+    }
+  ]
+
+  // Act
+  const result = withErrorContext('Holding details', routes)
+
+  // Assert
+  assert.deepEqual(result, [
+    {
+      method: 'GET',
+      path: '/one',
+      handler,
+      options: {
+        plugins: { [ERROR_CONTEXT_PLUGIN_NAME]: { context: 'Holding details' } }
+      }
+    },
+    {
+      method: 'POST',
+      path: '/two',
+      options: {
+        auth: false,
+        handler,
+        plugins: {
+          crumb: false,
+          [ERROR_CONTEXT_PLUGIN_NAME]: { context: 'Holding details' }
+        }
+      }
+    }
+  ])
+})
+
+test('withErrorContext() does not change the routes it is given', () => {
+  // Arrange
+  const routes = [
+    {
+      method: 'GET',
+      path: '/one',
+      options: { auth: false, plugins: { crumb: false } }
+    }
+  ]
+  const before = structuredClone(routes)
+
+  // Act
+  withErrorContext(() => 'Holding details', routes)
+
+  // Assert
+  assert.deepEqual(routes, before)
+})
+
+test.each([[''], ['   '], [undefined], [42]])(
+  'withErrorContext() throws without a context (%j)',
+  (context) => {
+    // Arrange
+    const routes = [{ method: 'GET', path: '/one' }]
+
+    // Act
+    const act = () => withErrorContext(context, routes)
+
+    // Assert
+    assert.throws(act, {
+      name: 'TypeError',
+      message:
+        'withErrorContext() requires a context: a plural noun phrase, or a function of the request that returns one'
+    })
+  }
+)
+
+test.each([
+  ['a 500', statusCodes.internalServerError],
+  ['a 503, keeping the status', statusCodes.serviceUnavailable]
+])(
+  "catchAll renders the currently unavailable page with the route's context for %s",
+  (_, statusCode) => {
+    // Arrange
+    const request = createBoomRequestWithContext(statusCode, 'Holding details')
+    const toolkit = createToolkit()
+
+    // Act
+    catchAll(request, toolkit)
+
+    // Assert
+    assert.deepEqual(toolkit.view.mock.calls[0], [
+      'error/currently-unavailable',
+      { pageTitle: currentlyUnavailableTitle, context: 'Holding details' }
+    ])
+    assert.deepEqual(toolkit.code.mock.calls[0], [statusCode])
+  }
+)
+
+test('catchAll calls a context function with the request', () => {
+  // Arrange
+  const context = vi.fn(() => 'Birth registrations')
+  const request = createBoomRequestWithContext(
+    statusCodes.internalServerError,
+    context
+  )
+  const toolkit = createToolkit()
+
+  // Act
+  catchAll(request, toolkit)
+
+  // Assert
+  assert.deepEqual(context.mock.calls, [[request]])
+  assert.deepEqual(toolkit.view.mock.calls[0], [
+    'error/currently-unavailable',
+    { pageTitle: currentlyUnavailableTitle, context: 'Birth registrations' }
+  ])
+})
+
+test.each([
+  [
+    'the route declares no context',
+    createBoomRequest(statusCodes.internalServerError)
+  ],
+  [
+    'a context function returns an empty string',
+    createBoomRequestWithContext(statusCodes.internalServerError, () => ' ')
+  ],
+  [
+    'a context function throws',
+    createBoomRequestWithContext(statusCodes.internalServerError, () => {
+      throw new Error('Mock error')
+    })
+  ]
+])('catchAll falls back to the problem page when %s', (_, request) => {
+  // Arrange
+  const toolkit = createToolkit()
+
+  // Act
+  catchAll(request, toolkit)
+
+  // Assert
+  assert.deepEqual(toolkit.view.mock.calls[0], [
+    'error/problem-with-service',
+    { pageTitle: 'Sorry, there is a problem with the service' }
+  ])
+  assert.deepEqual(toolkit.code.mock.calls[0], [
+    statusCodes.internalServerError
+  ])
+})
+
+test.each([
+  [statusCodes.badRequest, 'error/problem-with-service'],
+  [statusCodes.forbidden, 'error/not-authorised'],
+  [statusCodes.notFound, 'error/page-not-found']
+])('catchAll ignores the context for %i', (statusCode, view) => {
+  // Arrange
+  const request = createBoomRequestWithContext(statusCode, 'Holding details')
+  const toolkit = createToolkit()
+
+  // Act
+  catchAll(request, toolkit)
+
+  // Assert
+  assert.equal(toolkit.view.mock.calls[0][0], view)
+  assert.deepEqual(toolkit.code.mock.calls[0], [statusCode])
 })

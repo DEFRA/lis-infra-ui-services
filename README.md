@@ -242,13 +242,13 @@ The main entry point (`@defra/lis-infra-ui-services`) exports `buildMicrositePat
 
 ### Error pages
 
-`catchAll` from `@defra/lis-infra-ui-services/errors`, registered as an `onPreResponse` extension, renders one of four shared pages from `src/nunjucks/routes/error/` by status code:
+`catchAll` from `@defra/lis-infra-ui-services/errors`, registered as an `onPreResponse` extension, renders one of five shared pages from `src/nunjucks/routes/error/` by status code:
 
-| Status        | Page                   |
-| ------------- | ---------------------- |
-| 404           | `page-not-found`       |
-| 401, 403      | `not-authorised`       |
-| anything else | `problem-with-service` |
+| Status        | Page                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------ |
+| 404           | `page-not-found`                                                                     |
+| 401, 403      | `not-authorised`                                                                     |
+| anything else | `currently-unavailable` if the route declares a context, else `problem-with-service` |
 
 A 503 from a dependency (a service token that cannot be issued, an open circuit) is a problem with the service, not maintenance. The `service-unavailable` page is only rendered by the maintenance plugin below, which knows when the service is back.
 
@@ -258,6 +258,14 @@ A 503 from a dependency (a service token that cannot be issued, an open circuit)
 import { catchAll } from '@defra/lis-infra-ui-services/errors'
 
 server.ext('onPreResponse', catchAll)
+```
+
+A route declares what it shows with `withErrorContext(context, routes)`, which returns copies of the routes with the context set; a server failure (5xx) on one of them then renders `currently-unavailable` ("Holding details are currently unavailable. Refresh the page in your browser or try again later.") with the original status code. The context is a plural noun phrase, since the sentence is fixed as "<context> are currently unavailable." ("Holding details", "Birth registrations"), or a function of the request that returns one. A route with no context, or whose function returns an empty string or throws, gets the `problem-with-service` page. Every 4xx ignores the context: 401, 403 and 404 have their own pages and any other 4xx gets `problem-with-service`.
+
+```js
+import { withErrorContext } from '@defra/lis-infra-ui-services/errors'
+
+server.route(withErrorContext('Holding details', holdingRoutes))
 ```
 
 hapi answers a path that matches no route from its built-in not-found route, which neither parses cookies nor runs auth, so the page would show the cookie banner and a signed-out header to a signed-in user who has accepted cookies. Register `createNotFoundRoute` so those paths go through the normal request lifecycle. It uses the server's default auth unless given `auth`; a hub passes `{ mode: 'try' }`, so a signed-out visitor sees the page rather than being sent to sign in. A request the default auth refuses gets that answer rather than a 404, as on any other route. The route opts out of the CSRF plugin and leaves the body unread, so an unrouted `POST` is a 404 too.

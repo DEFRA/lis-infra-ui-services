@@ -14,6 +14,7 @@ import {
   toSameOriginPath
 } from './index.js'
 import { csrfPlugin } from '../csrf/index.js'
+import { ERROR_CONTEXT_PLUGIN_NAME } from '../errors/index.js'
 
 const packageRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -89,6 +90,22 @@ describe('createCookiesPlugin()', () => {
     // Assert
     expect(act).toThrow('createCookiesPlugin requires essentialCookies')
   })
+
+  test.each(['GET', 'POST'])(
+    '%s /cookies declares the context of the currently unavailable page',
+    async (method) => {
+      // Arrange
+      await createServer()
+
+      // Act
+      const route = server.match(method, '/cookies')
+
+      // Assert
+      expect(route.settings.plugins[ERROR_CONTEXT_PLUGIN_NAME]).toEqual({
+        context: 'Cookie settings'
+      })
+    }
+  )
 
   test('GET /cookies lists the essential cookies with analytics unchecked by default', async () => {
     // Arrange
