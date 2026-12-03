@@ -38,7 +38,7 @@ function textOf(html) {
 }
 
 describe('error pages', () => {
-  test('page not found shows the heading, the guidance and the BCMS link', () => {
+  test('page not found shows the heading and the two sentences', () => {
     // Arrange
     const context = { pageTitle: 'Page not found' }
 
@@ -50,14 +50,51 @@ describe('error pages', () => {
       '<title>Page not found - Livestock Information</title>'
     )
     expect(html).toContain('<h1 class="govuk-heading-l">Page not found</h1>')
-    expect(textOf(html)).toContain(
-      'If you typed the web address, check it is correct. If you pasted the web address, check you copied the entire address. If the web address is correct or you selected a link or button, contact the British Cattle Movement Service (BCMS) if you need to speak to someone about your account.'
+    expect(html).toContain(
+      '<p class="govuk-body">Sorry, we could not find the page you were looking for.</p>'
     )
     expect(html).toContain(
-      '<a class="govuk-link" href="https://example.com/contact">British Cattle Movement Service (BCMS)</a>'
+      '<p class="govuk-body">You might find what you\'re looking for by visiting:</p>'
     )
-    expect(html).not.toContain('Home page')
-    expect(html).not.toContain('Get started')
+  })
+
+  test('page not found links Home page and Get started to /, and GOV.UK to https://www.gov.uk/', () => {
+    // Act
+    const html = render('error/page-not-found.njk')
+
+    // Assert
+    expect(html).toContain('<ul class="govuk-list">')
+    expect(html).toContain(
+      '<li><a class="govuk-link" href="/">Home page</a></li>'
+    )
+    expect(html).toContain(
+      '<li><a class="govuk-link" href="/">Get started</a></li>'
+    )
+    expect(html).toContain(
+      '<li><a class="govuk-link" href="https://www.gov.uk/">GOV.UK</a></li>'
+    )
+  })
+
+  test('page not found links contact our support team to errorPages.contactHref', () => {
+    // Act
+    const html = render('error/page-not-found.njk')
+
+    // Assert
+    expect(textOf(html)).toContain(
+      'If you cannot find the information you need, contact our support team.'
+    )
+    expect(html).toContain(
+      '<a class="govuk-link" href="https://example.com/contact">contact our support team</a>.'
+    )
+  })
+
+  test('page not found no longer shows the web address guidance', () => {
+    // Act
+    const html = render('error/page-not-found.njk')
+
+    // Assert
+    expect(html).not.toContain('web address')
+    expect(html).not.toContain('British Cattle Movement Service (BCMS)')
   })
 
   test('not authorised offers a sign in button when signInHref is given', () => {

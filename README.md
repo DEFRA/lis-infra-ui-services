@@ -250,6 +250,8 @@ The main entry point (`@defra/lis-infra-ui-services`) exports `buildMicrositePat
 | 401, 403      | `not-authorised`                                                                     |
 | anything else | `currently-unavailable` if the route declares a context, else `problem-with-service` |
 
+`page-not-found` is the same in every hub and spoke: "Sorry, we could not find the page you were looking for.", links to Home page and Get started (both `/`, the hub's home) and GOV.UK, and a "contact our support team" link to the contact page below.
+
 A 503 from a dependency (a service token that cannot be issued, an open circuit) is a problem with the service, not maintenance. The `service-unavailable` page is only rendered by the maintenance plugin below, while maintenance is switched on.
 
 5xx responses are logged at `error`, and 4xx responses other than 401, 403 and 404 at `warn`, each with the error object and the ECS fields `http.request.method`, `url.path` and `http.response.status_code`. Boom messages are logged, so application code must not put user-supplied text in them.
