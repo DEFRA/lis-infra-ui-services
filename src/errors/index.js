@@ -154,8 +154,12 @@ export function catchAll(request, h) {
   ) {
     const context = getErrorContext(request)
     if (isNonEmptyString(context)) {
-      const { view, pageTitle } = currentlyUnavailable
-      return h.view(view, { pageTitle, context }).code(statusCode)
+      return h
+        .view(currentlyUnavailable.view, {
+          pageTitle: currentlyUnavailable.pageTitle,
+          context
+        })
+        .code(statusCode)
     }
   }
   const { view, pageTitle } = page
