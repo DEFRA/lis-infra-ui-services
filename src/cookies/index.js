@@ -1,6 +1,7 @@
 /** @import { Plugin, Request, ResponseToolkit } from '@hapi/hapi' */
 import { CSRF_PLUGIN_NAME } from '../csrf/constants.js'
 import { isSameOriginRequest } from '../csrf/same-origin.js'
+import { withErrorContext } from '../errors/index.js'
 import { getSameHostReferrerPath } from '../referrer-link.js'
 import { expireAnalyticsCookies } from './analytics-cookies.js'
 import {
@@ -15,6 +16,8 @@ import {
 const PLUGIN_NAME = 'lis-cookies'
 const PAGE_TITLE = 'Cookies'
 const VIEW = 'cookies/index'
+// The sentence of the currently unavailable page, after the page's heading.
+const ERROR_CONTEXT = 'Cookie settings'
 const CONSENT_VALUES = new Set(['yes', 'no'])
 // Only used to resolve a candidate path; never appears in output.
 const PROBE_ORIGIN = 'https://same-origin.invalid'
@@ -151,26 +154,28 @@ export function createCookiesPlugin({ essentialCookies } = {}) {
     register(server) {
       server.state(COOKIES_POLICY_COOKIE_NAME, cookiesPolicyStateOptions)
 
-      server.route([
-        {
-          method: 'GET',
-          path: COOKIES_PATH,
-          options: { auth: { mode: 'try' } },
-          handler: createGetHandler(essentialCookies)
-        },
-        {
-          method: 'POST',
-          path: COOKIES_PATH,
-          // A signed-out visitor has no CSRF token, and a refused post
-          // returns to the page rather than a 403, so the handler checks the
-          // origin itself.
-          options: {
-            auth: { mode: 'try' },
-            plugins: { [CSRF_PLUGIN_NAME]: false }
+      server.route(
+        withErrorContext(ERROR_CONTEXT, [
+          {
+            method: 'GET',
+            path: COOKIES_PATH,
+            options: { auth: { mode: 'try' } },
+            handler: createGetHandler(essentialCookies)
           },
-          handler: postConsent
-        }
-      ])
+          {
+            method: 'POST',
+            path: COOKIES_PATH,
+            // A signed-out visitor has no CSRF token, and a refused post
+            // returns to the page rather than a 403, so the handler checks the
+            // origin itself.
+            options: {
+              auth: { mode: 'try' },
+              plugins: { [CSRF_PLUGIN_NAME]: false }
+            },
+            handler: postConsent
+          }
+        ])
+      )
     }
   }
 }

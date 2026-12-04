@@ -38,7 +38,7 @@ function textOf(html) {
 }
 
 describe('error pages', () => {
-  test('page not found shows the heading, the guidance and the BCMS link', () => {
+  test('page not found shows the heading and the two sentences', () => {
     // Arrange
     const context = { pageTitle: 'Page not found' }
 
@@ -50,14 +50,51 @@ describe('error pages', () => {
       '<title>Page not found - Livestock Information</title>'
     )
     expect(html).toContain('<h1 class="govuk-heading-l">Page not found</h1>')
-    expect(textOf(html)).toContain(
-      'If you typed the web address, check it is correct. If you pasted the web address, check you copied the entire address. If the web address is correct or you selected a link or button, contact the British Cattle Movement Service (BCMS) if you need to speak to someone about your account.'
+    expect(html).toContain(
+      '<p class="govuk-body">Sorry, we could not find the page you were looking for.</p>'
     )
     expect(html).toContain(
-      '<a class="govuk-link" href="https://example.com/contact">British Cattle Movement Service (BCMS)</a>'
+      '<p class="govuk-body">You might find what you\'re looking for by visiting:</p>'
     )
-    expect(html).not.toContain('Home page')
-    expect(html).not.toContain('Get started')
+  })
+
+  test('page not found links Home page and Get started to /, and GOV.UK to https://www.gov.uk/', () => {
+    // Act
+    const html = render('error/page-not-found.njk')
+
+    // Assert
+    expect(html).toContain('<ul class="govuk-list">')
+    expect(html).toContain(
+      '<li><a class="govuk-link" href="/">Home page</a></li>'
+    )
+    expect(html).toContain(
+      '<li><a class="govuk-link" href="/">Get started</a></li>'
+    )
+    expect(html).toContain(
+      '<li><a class="govuk-link" href="https://www.gov.uk/">GOV.UK</a></li>'
+    )
+  })
+
+  test('page not found links contact our support team to errorPages.contactHref', () => {
+    // Act
+    const html = render('error/page-not-found.njk')
+
+    // Assert
+    expect(textOf(html)).toContain(
+      'If you cannot find the information you need, contact our support team.'
+    )
+    expect(html).toContain(
+      '<a class="govuk-link" href="https://example.com/contact">contact our support team</a>.'
+    )
+  })
+
+  test('page not found no longer shows the web address guidance', () => {
+    // Act
+    const html = render('error/page-not-found.njk')
+
+    // Assert
+    expect(html).not.toContain('web address')
+    expect(html).not.toContain('British Cattle Movement Service (BCMS)')
   })
 
   test('not authorised offers a sign in button when signInHref is given', () => {
@@ -182,5 +219,61 @@ describe('error pages', () => {
     expect(html).toContain(
       '<a class="govuk-link" href="https://example.com/contact">British Cattle Movement Service (BCMS)</a>'
     )
+  })
+
+  test('service unavailable says later when no time is given', () => {
+    // Arrange
+    const context = { pageTitle: 'Sorry, the service is unavailable' }
+
+    // Act
+    const html = render('error/service-unavailable.njk', context)
+
+    // Assert
+    expect(html).toContain(
+      '<h1 class="govuk-heading-l">Sorry, the service is unavailable</h1>'
+    )
+    expect(textOf(html)).toContain(
+      'You will be able to use the service later. Contact the British Cattle Movement Service (BCMS) if you need to speak to someone about your account.'
+    )
+    expect(html).not.toContain('You will be able to use the service from')
+  })
+
+  test('currently unavailable shows the heading, the context sentence and the refresh line, and no link', () => {
+    // Arrange
+    const context = {
+      pageTitle: 'Sorry, there is a problem with the service',
+      context: 'Holding details'
+    }
+
+    // Act
+    const html = render('error/currently-unavailable.njk', context)
+
+    // Assert
+    expect(html).toContain(
+      '<title>Sorry, there is a problem with the service - Livestock Information</title>'
+    )
+    expect(html).toContain(
+      '<h1 class="govuk-heading-l">Sorry, there is a problem with the service</h1>'
+    )
+    expect(html).toContain(
+      '<p class="govuk-body">Holding details are currently unavailable.</p>'
+    )
+    expect(html).toContain(
+      '<p class="govuk-body">Refresh the page in your browser or try again later.</p>'
+    )
+    expect(html).not.toContain('<a ')
+    expect(html).not.toContain('govuk-button')
+  })
+
+  test('currently unavailable escapes the context', () => {
+    // Arrange
+    const context = { context: '<script>alert(1)</script>' }
+
+    // Act
+    const html = render('error/currently-unavailable.njk', context)
+
+    // Assert
+    expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
+    expect(html).not.toContain('<script>alert(1)</script>')
   })
 })

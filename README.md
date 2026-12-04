@@ -242,15 +242,17 @@ The main entry point (`@defra/lis-infra-ui-services`) exports `buildMicrositePat
 
 ### Error pages
 
-`catchAll` from `@defra/lis-infra-ui-services/errors`, registered as an `onPreResponse` extension, renders one of four shared pages from `src/nunjucks/routes/error/` by status code:
+`catchAll` from `@defra/lis-infra-ui-services/errors`, registered as an `onPreResponse` extension, renders one of five shared pages from `src/nunjucks/routes/error/` by status code:
 
-| Status        | Page                   |
-| ------------- | ---------------------- |
-| 404           | `page-not-found`       |
-| 401, 403      | `not-authorised`       |
-| anything else | `problem-with-service` |
+| Status        | Page                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------ |
+| 404           | `page-not-found`                                                                     |
+| 401, 403      | `not-authorised`                                                                     |
+| anything else | `currently-unavailable` if the route declares a context, else `problem-with-service` |
 
-A 503 from a dependency (a service token that cannot be issued, an open circuit) is a problem with the service, not maintenance. The `service-unavailable` page is only rendered by the maintenance plugin below, which knows when the service is back.
+`page-not-found` is the same in every hub and spoke: "Sorry, we could not find the page you were looking for.", links to Home page and Get started (both `/`, the hub's home) and GOV.UK, and a "contact our support team" link to the contact page below.
+
+A 503 from a dependency (a service token that cannot be issued, an open circuit) is a problem with the service, not maintenance. The `service-unavailable` page is only rendered by the maintenance plugin below, while maintenance is switched on.
 
 5xx responses are logged at `error`, and 4xx responses other than 401, 403 and 404 at `warn`, each with the error object and the ECS fields `http.request.method`, `url.path` and `http.response.status_code`. Boom messages are logged, so application code must not put user-supplied text in them.
 
@@ -258,6 +260,14 @@ A 503 from a dependency (a service token that cannot be issued, an open circuit)
 import { catchAll } from '@defra/lis-infra-ui-services/errors'
 
 server.ext('onPreResponse', catchAll)
+```
+
+A route declares what it shows with `withErrorContext(context, routes)`, which returns copies of the routes with the context set; a server failure (5xx) on one of them then renders `currently-unavailable` ("Holding details are currently unavailable. Refresh the page in your browser or try again later.") with the original status code. The context is a plural noun phrase, since the sentence is fixed as "<context> are currently unavailable." ("Holding details", "Birth registrations"), or a function of the request that returns one. A route with no context, or whose function returns an empty string or throws, gets the `problem-with-service` page. Every 4xx ignores the context: 401, 403 and 404 have their own pages and any other 4xx gets `problem-with-service`.
+
+```js
+import { withErrorContext } from '@defra/lis-infra-ui-services/errors'
+
+server.route(withErrorContext('Holding details', holdingRoutes))
 ```
 
 hapi answers a path that matches no route from its built-in not-found route, which neither parses cookies nor runs auth, so the page would show the cookie banner and a signed-out header to a signed-in user who has accepted cookies. Register `createNotFoundRoute` so those paths go through the normal request lifecycle. It uses the server's default auth unless given `auth`; a hub passes `{ mode: 'try' }`, so a signed-out visitor sees the page rather than being sent to sign in. A request the default auth refuses gets that answer rather than a 404, as on any other route. The route opts out of the CSRF plugin and leaves the body unread, so an unrouted `POST` is a 404 too.
@@ -396,13 +406,23 @@ scrollable pane's) and `components/sub-navigation.scss`.
 
 ### Scheduled maintenance
 
-Each hub switches maintenance on with its own config value, `maintenance.availableFrom`: the UK local date-time the service is back, in ISO 8601 form without an offset, e.g. `2026-11-19T09:00` or `2026-11-19T09:00:00`. Values with a `Z` or `+hh:mm` offset, and dates without a time, throw at start-up. An empty value leaves the service running as normal.
+Each hub switches maintenance on with its own config value, `maintenance.enabled` (`MAINTENANCE_ENABLED`). `enabled` is required and must be a boolean; `createMaintenancePlugin()` throws a `TypeError` at start-up without it, so a hub that still passes only `availableFrom` fails to start rather than never entering maintenance.
+
+The maintenance page is rendered with `gtmId` off, so it loads no analytics and shows no cookie banner: the banner's form could not be saved while every request answers 503.
+
+`maintenance.availableFrom` (`MAINTENANCE_AVAILABLE_FROM`) is optional: the UK local date-time the service is back, in ISO 8601 form without an offset, e.g. `2026-11-19T09:00` or `2026-11-19T09:00:00`. Values with a `Z` or `+hh:mm` offset, and dates without a time, throw at start-up, whether or not maintenance is on, so a bad value is found before the switch is turned on. On its own it does nothing.
 
 ```js
 // config.js
 maintenance: {
+  enabled: {
+    doc: 'Answers every page with the service unavailable page while true',
+    format: Boolean,
+    default: false,
+    env: 'MAINTENANCE_ENABLED'
+  },
   availableFrom: {
-    doc: 'UK local date-time the service is back from, without an offset; empty when not in maintenance',
+    doc: 'UK local date-time the service is back from, without an offset; optional, shown on the maintenance page',
     format: String,
     default: '',
     env: 'MAINTENANCE_AVAILABLE_FROM'
@@ -414,6 +434,7 @@ import { createMaintenancePlugin } from '@defra/lis-infra-ui-services/maintenanc
 
 await server.register(
   createMaintenancePlugin({
+    enabled: config.get('maintenance.enabled'),
     availableFrom: config.get('maintenance.availableFrom'),
     healthPath: '/health', // default
     assetPath: config.get('assetPath') // default '/public'
@@ -421,7 +442,7 @@ await server.register(
 )
 ```
 
-While `availableFrom` is set, every request except the health check and assets under `assetPath` gets the service unavailable page with a 503, showing the time as "9am on Thursday 19 November 2026" and carrying it in a `Retry-After` header.
+While `enabled` is true, every request except the health check and assets under `assetPath` gets the service unavailable page with a 503. It is answered in `onRequest`, before the session or sign-in is read, so the header shows no Sign out. With `availableFrom` the page shows the time as "9am on Thursday 19 November 2026" and carries it in a `Retry-After` header; without it the page says "You will be able to use the service later." and there is no `Retry-After`. Maintenance does not lift by itself when the time passes: it stays on until `enabled` is false.
 
 ### Cookies
 
@@ -561,7 +582,7 @@ Joi is not a dependency of this package: a journey only calls the schemas it is 
 
 ### Environment variables
 
-The package reads no environment variables itself. It takes all its settings from the `config` object the consuming app passes in. In the example above, `MAINTENANCE_AVAILABLE_FROM` is a variable the hub defines in its own config.
+The package reads no environment variables itself. It takes all its settings from the `config` object the consuming app passes in. In the example above, `MAINTENANCE_ENABLED` and `MAINTENANCE_AVAILABLE_FROM` are variables the hub defines in its own config.
 
 ## Prerequisites
 

@@ -80,33 +80,52 @@ function isExempt(path, { healthPath, assetPrefix }) {
 function answerUnavailable(request, h, { availableFrom, retryAfter }) {
   request.plugins[PLUGIN_NAME] = { answered: true }
 
-  return h
+  const response = h
     .view(serviceUnavailable.view, {
       pageTitle: serviceUnavailable.pageTitle,
-      availableFrom
+      availableFrom,
+      // No analytics and so no cookie banner: its form could not be saved
+      // while every request is answered here.
+      gtmId: false
     })
     .code(statusCodes.serviceUnavailable)
-    .header('Retry-After', retryAfter)
-    .takeover()
+
+  if (retryAfter) {
+    response.header('Retry-After', retryAfter)
+  }
+
+  return response.takeover()
 }
 
 /**
- * Answers every request with the service unavailable page while
- * `availableFrom` is set. The health check stays up so the platform does not
- * restart the service, and assets stay up so the page is styled.
- * @param {{ availableFrom?: string, healthPath?: string, assetPath?: string }} options
+ * Answers every request with the service unavailable page while `enabled` is
+ * true. `availableFrom` is optional: when given, the page says when the service
+ * is back and a `Retry-After` header carries it; maintenance does not lift by
+ * itself when that time passes. The health check stays up so the platform does
+ * not restart the service, and assets stay up so the page is styled.
+ * @param {{ enabled: boolean, availableFrom?: string, healthPath?: string, assetPath?: string }} options
  * @returns {Plugin<void>}
  */
 export function createMaintenancePlugin({
+  enabled,
   availableFrom,
   healthPath = '/health',
   assetPath = '/public'
 } = {}) {
-  const isActive = typeof availableFrom === 'string' && availableFrom !== ''
-  const formattedAvailableFrom = isActive
+  if (typeof enabled !== 'boolean') {
+    throw new TypeError(
+      'createMaintenancePlugin() requires enabled, a boolean: availableFrom alone no longer switches maintenance on'
+    )
+  }
+
+  // Parsed even when not enabled, so a bad value is found before the switch is
+  // turned on.
+  const hasAvailableFrom =
+    typeof availableFrom === 'string' && availableFrom !== ''
+  const formattedAvailableFrom = hasAvailableFrom
     ? formatAvailableFrom(availableFrom)
     : undefined
-  const retryAfter = isActive
+  const retryAfter = hasAvailableFrom
     ? parseAvailableFrom(availableFrom).toUTCString()
     : undefined
   const assetPrefix = `${withoutTrailingSlashes(assetPath)}/`
@@ -114,7 +133,7 @@ export function createMaintenancePlugin({
   return {
     name: PLUGIN_NAME,
     register(server) {
-      if (!isActive) {
+      if (!enabled) {
         return
       }
 

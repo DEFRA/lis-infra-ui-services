@@ -5,11 +5,62 @@ import { CSRF_PLUGIN_NAME } from '../csrf/constants.js'
 
 import { isAnsweredByMaintenance } from '../maintenance.js'
 import {
+  currentlyUnavailable,
   notAuthorised,
   pageNotFound,
   problemWithService
 } from './error-pages.js'
 import { statusCodes } from '../status-codes.js'
+
+export const ERROR_CONTEXT_PLUGIN_NAME = 'lis-error-context'
+
+/**
+ * @typedef {string | ((request: Request) => string)} ErrorContext
+ */
+
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.trim() !== ''
+}
+
+/**
+ * Declares what the routes show, so a failure on one renders the currently
+ * unavailable page ("<context> are currently unavailable.") rather than the
+ * problem with the service page.
+ * @param {ErrorContext} context - a plural noun phrase ("Holding details"), or
+ * a function of the request that returns one
+ * @param {ServerRoute[]} routes
+ * @returns {ServerRoute[]} new routes; the ones given are not changed
+ */
+export function withErrorContext(context, routes) {
+  if (!isNonEmptyString(context) && typeof context !== 'function') {
+    throw new TypeError(
+      'withErrorContext() requires a context: a plural noun phrase, or a function of the request that returns one'
+    )
+  }
+  return routes.map((route) => ({
+    ...route,
+    options: {
+      ...route.options,
+      plugins: {
+        ...route.options?.plugins,
+        [ERROR_CONTEXT_PLUGIN_NAME]: { context }
+      }
+    }
+  }))
+}
+
+function getErrorContext(request) {
+  const context =
+    request.route?.settings?.plugins?.[ERROR_CONTEXT_PLUGIN_NAME]?.context
+  if (typeof context !== 'function') {
+    return context
+  }
+  try {
+    return context(request)
+  } catch {
+    return undefined
+  }
+}
 
 function errorPageFor(statusCode) {
   switch (statusCode) {
@@ -96,7 +147,22 @@ export function catchAll(request, h) {
   if (!('isBoom' in response)) {
     return h.continue
   }
-  const { view, pageTitle } = errorPageFor(statusCode)
+  const page = errorPageFor(statusCode)
+  if (
+    page === problemWithService &&
+    statusCode >= statusCodes.internalServerError
+  ) {
+    const context = getErrorContext(request)
+    if (isNonEmptyString(context)) {
+      return h
+        .view(currentlyUnavailable.view, {
+          pageTitle: currentlyUnavailable.pageTitle,
+          context
+        })
+        .code(statusCode)
+    }
+  }
+  const { view, pageTitle } = page
   return h.view(view, { pageTitle }).code(statusCode)
 }
 
