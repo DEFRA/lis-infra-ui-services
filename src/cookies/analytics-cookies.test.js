@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest'
 
-import { expireAnalyticsCookies } from './analytics-cookies.js'
+import {
+  buildExpiredAnalyticsCookies,
+  expireAnalyticsCookies
+} from './analytics-cookies.js'
 
 const EXPIRED = 'Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/'
 
@@ -111,5 +114,56 @@ describe('expireAnalyticsCookies()', () => {
 
     // Assert
     expect(headers).toEqual([])
+  })
+})
+
+describe('buildExpiredAnalyticsCookies()', () => {
+  test('expires each Google Analytics cookie for the host and every parent domain', () => {
+    // Arrange
+    const names = [
+      '_ga',
+      '_ga_ABC123',
+      '_gid',
+      '_gat',
+      'cookies_policy',
+      'my_ga'
+    ]
+
+    // Act
+    const cookies = buildExpiredAnalyticsCookies(
+      names,
+      'front-office.lis.defra'
+    )
+
+    // Assert
+    expect(cookies).toEqual(
+      ['_ga', '_ga_ABC123', '_gid', '_gat'].flatMap((name) => [
+        `${name}=; ${EXPIRED}`,
+        `${name}=; ${EXPIRED}; Domain=front-office.lis.defra`,
+        `${name}=; ${EXPIRED}; Domain=lis.defra`
+      ])
+    )
+  })
+
+  test.each(['localhost', '', '127.0.0.1:3000', 'evil.test; Domain=x'])(
+    'expires for the host alone when the hostname %j is not a domain',
+    (hostname) => {
+      // Act
+      const cookies = buildExpiredAnalyticsCookies(['_ga'], hostname)
+
+      // Assert
+      expect(cookies).toEqual([`_ga=; ${EXPIRED}`])
+    }
+  )
+
+  test('returns nothing when no analytics cookie is held', () => {
+    // Act
+    const cookies = buildExpiredAnalyticsCookies(
+      ['cookies_policy', 'session'],
+      'front-office.lis.defra'
+    )
+
+    // Assert
+    expect(cookies).toEqual([])
   })
 })

@@ -469,15 +469,15 @@ await server.register(
 
 The page's analytics section, with the list of Google Analytics cookies and the form to change the choice, only shows when the hub has a Google Tag Manager container id; the list is kept by hand in `cookies/index.njk`.
 
-Refusing analytics at `POST /cookies` also removes the Google Analytics cookies the browser sent (`_ga`, `_ga_<id>`, `_gid`, `_gat`). Google chooses the domain it sets them for, so each is expired for the host and for every parent domain.
+Refusing analytics at `POST /cookies` also removes the Google Analytics cookies the browser sent (`_ga`, `_ga_<id>`, `_gid`, `_gat`). The banner does the same in the browser when the choice is made with JavaScript. Google chooses the domain it sets them for, so each is expired for the host and for every parent domain.
 
 ### Google Tag Manager
 
-The base layout loads Google Tag Manager once analytics cookies are accepted, and writes nothing about Google into the page before then. A choice made on the banner takes effect from the next page.
+On every page where the hub has a container id, the base layout loads this package's own `google-tag.js`, which sets up `window.dataLayer` and states consent with Google Consent Mode: `gtag('consent', 'default', ...)` with `analytics_storage`, `ad_storage`, `ad_user_data` and `ad_personalization` all `denied`, followed by `gtag('consent', 'update', { analytics_storage: 'granted' })` when analytics cookies have been accepted. The layout tells the script so with `data-analytics-consent="granted"` on its script tag; the script does not read the consent cookie. Google's own `gtm.js` is loaded only once analytics cookies are accepted, so nothing is requested from Google before then. A choice made on the banner with JavaScript is pushed as a consent update on that page, and a rejection there also removes the Google Analytics cookies; `gtm.js` loads from the next page.
 
 A hub passes its container id as `gtmId` to `createNunjucksConfig` (or `createNunjucksContextBuilder`) and to `createProxyPlugin` from `@defra/lis-hubs-infra-core`, which sends it to spokes in the `x-lis-gtm-id` header. A spoke passes nothing: its pages use the id of the hub they were reached through, so each hub can report to its own container. An id that is missing, or is not of the form `GTM-XXXXXXX`, turns analytics off.
 
-The layout loads two scripts first in the `head`: `google-tag.js`, served by `createStaticFilesPlugin` from this package, and Google's `gtm.js`. The first stands in for the inline half of Google's snippet, which the [content security policy](#content-security-policy) would block.
+The scripts come first in the `head`: `google-tag.js`, served by `createStaticFilesPlugin` from this package, then, after acceptance, Google's `gtm.js`. The first stands in for the inline half of Google's snippet, which the [content security policy](#content-security-policy) would block. It does not push the snippet's `gtm.start` entry.
 
 ### CSRF protection
 

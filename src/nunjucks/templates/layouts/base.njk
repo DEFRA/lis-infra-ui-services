@@ -36,13 +36,16 @@
 {% endblock %}
 
 {% block head %}
-  {% if gtmId and cookiesPolicy and cookiesPolicy.analytics %}
-    {# Google Tag Manager, only once analytics cookies are accepted, and
-       ahead of everything else so its measurements start with the page. The
-       first script stands in for the inline half of Google's snippet, which
-       the content security policy would block. #}
-    <script src="{{ getAssetPath('google-tag.js') }}"></script>
-    <script async src="https://www.googletagmanager.com/gtm.js?id={{ gtmId }}"></script>
+  {% if gtmId %}
+    {# Our own data layer script on every page where the hub has a container
+       id, stating consent as denied unless the server marks it granted;
+       Google Tag Manager itself only once analytics cookies are accepted.
+       The first script stands in for the inline half of Google's snippet,
+       which the content security policy would block. #}
+    <script src="{{ getAssetPath('google-tag.js') }}"{% if cookiesPolicy and cookiesPolicy.analytics %} data-analytics-consent="granted"{% endif %}></script>
+    {% if cookiesPolicy and cookiesPolicy.analytics %}
+      <script async src="https://www.googletagmanager.com/gtm.js?id={{ gtmId }}"></script>
+    {% endif %}
   {% endif %}
   <link href="{{ getAssetPath('src/client/stylesheets/application.scss') }}" rel="stylesheet">
 {% endblock %}

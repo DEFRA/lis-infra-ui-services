@@ -2,7 +2,8 @@
 import Blankie from 'blankie'
 
 // What Google asks a content security policy to allow for Google Tag Manager
-// loading Google Analytics 4. Nothing is requested from them until analytics
+// loading Google Analytics 4. Our own google-tag.js is on every page with a
+// container id, but nothing is requested from these hosts until analytics
 // cookies are accepted.
 const GOOGLE_TAG_MANAGER = 'https://*.googletagmanager.com'
 const GOOGLE_ANALYTICS = [
