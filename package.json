@@ -89,10 +89,10 @@
     "govuk-frontend": ">=6.5.0 <7.0.0"
   },
   "devDependencies": {
-    "@defra/lis-hubs-infra-access": "^0.48.0",
-    "@defra/lis-hubs-infra-core": "^0.37.5",
-    "@defra/lis-hubs-infra-registry": "^0.15.5",
-    "@defra/lis-infra-eslint-config": "^0.19.4",
+    "@defra/lis-hubs-infra-access": "^0.48.4",
+    "@defra/lis-hubs-infra-core": "^0.38.4",
+    "@defra/lis-hubs-infra-registry": "^0.15.10",
+    "@defra/lis-infra-eslint-config": "^0.19.10",
     "@hapi/hapi": "^21.4.13",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/user-event": "^14.6.14",
