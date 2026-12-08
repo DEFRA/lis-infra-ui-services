@@ -50,6 +50,10 @@
     "./static-files": "./src/static-files.js",
     "./status-codes": "./src/status-codes.js"
   },
+  "files": [
+    "src",
+    "LICENCE-moj-frontend.txt"
+  ],
   "type": "module",
   "engines": {
     "node": ">=24"
