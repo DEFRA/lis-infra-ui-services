@@ -154,6 +154,7 @@ describe('createMaintenancePlugin()', () => {
 
     // Assert
     expect(response.request.response.source.context.gtmId).toBe(false)
+    expect(response.payload).not.toContain('google-tag.js')
   })
 
   test('tells clients when to retry with a Retry-After HTTP-date', async () => {

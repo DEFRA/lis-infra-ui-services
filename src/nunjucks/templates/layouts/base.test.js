@@ -70,7 +70,7 @@ describe('base layout', () => {
 
     // Assert
     const dataLayerScript = html.indexOf(
-      '<script src="/google-tag.js"></script>'
+      '<script src="/google-tag.js" data-analytics-consent="granted"></script>'
     )
     const googleTagManager = html.indexOf(
       '<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-ABC1234"></script>'
@@ -79,6 +79,7 @@ describe('base layout', () => {
     expect(dataLayerScript).toBeGreaterThan(-1)
     expect(googleTagManager).toBeGreaterThan(dataLayerScript)
     expect(stylesheet).toBeGreaterThan(googleTagManager)
+    expect(countOf(html, 'google-tag.js')).toBe(1)
     expect(html).not.toContain('dataLayer')
   })
 
@@ -90,19 +91,39 @@ describe('base layout', () => {
         gtmId: 'GTM-ABC1234',
         cookiesPolicy: { essential: true, analytics: false }
       }
-    ],
-    [
-      'there is no container id',
-      { gtmId: null, cookiesPolicy: { essential: true, analytics: true } }
     ]
-  ])('leaves the Google Tag Manager snippet out when %s', (_case, context) => {
-    // Act
-    const html = render(context)
+  ])(
+    'loads the data layer script without the granted mark and without Google Tag Manager when %s',
+    (_case, context) => {
+      // Act
+      const html = render(context)
 
-    // Assert
-    expect(html).not.toContain('googletagmanager.com')
-    expect(html).not.toContain('google-tag.js')
-  })
+      // Assert
+      const dataLayerScript = html.indexOf(
+        '<script src="/google-tag.js"></script>'
+      )
+      const stylesheet = html.indexOf('rel="stylesheet"')
+      expect(dataLayerScript).toBeGreaterThan(-1)
+      expect(stylesheet).toBeGreaterThan(dataLayerScript)
+      expect(html).not.toContain('data-analytics-consent')
+      expect(html).not.toContain('googletagmanager.com')
+    }
+  )
+
+  test.each([null, undefined, false])(
+    'writes nothing about Google when there is no container id (%s)',
+    (gtmId) => {
+      // Act
+      const html = render({
+        gtmId,
+        cookiesPolicy: { essential: true, analytics: true }
+      })
+
+      // Assert
+      expect(html).not.toContain('google-tag.js')
+      expect(html).not.toContain('googletagmanager.com')
+    }
+  )
 
   test('shows the cookie banner when the hub has a container id and no choice has been made', () => {
     // Act
