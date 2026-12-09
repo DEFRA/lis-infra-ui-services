@@ -12,7 +12,7 @@ The templates follow the [GOV.UK Design System](https://design-system.service.go
 Used by:
 
 - hubs: [lis-hubs-front-office](https://github.com/DEFRA/lis-hubs-front-office), [lis-hubs-back-office](https://github.com/DEFRA/lis-hubs-back-office)
-- spokes: [lis-apps-cattle-home](https://github.com/DEFRA/lis-apps-cattle-home), [lis-apps-cattle-register](https://github.com/DEFRA/lis-apps-cattle-register), [lis-apps-cattle-move](https://github.com/DEFRA/lis-apps-cattle-move), [lis-apps-cattle-death](https://github.com/DEFRA/lis-apps-cattle-death), [lis-apps-sheep-home](https://github.com/DEFRA/lis-apps-sheep-home)
+- spokes: [lis-apps-cattle-home](https://github.com/DEFRA/lis-apps-cattle-home), [lis-apps-cattle-register](https://github.com/DEFRA/lis-apps-cattle-register), [lis-apps-cattle-move](https://github.com/DEFRA/lis-apps-cattle-move), [lis-apps-cattle-death](https://github.com/DEFRA/lis-apps-cattle-death)
 
 ## Installation
 
@@ -149,9 +149,10 @@ hubJwtSecret: {
 
 ### Security headers
 
-`securityHeaders` is a hapi plugin that adds HSTS, `x-content-type-options`, `referrer-policy` and
-`permissions-policy` headers to every response, including error responses. Register it after
-`catchAll`, so its `onPreResponse` runs last.
+`securityHeaders` is a hapi plugin for hubs. It adds HSTS, `x-content-type-options`,
+`referrer-policy` and `permissions-policy` headers to every response a hub sends, including error
+responses. Register it after `catchAll`, so its `onPreResponse` runs last. Spokes do not register
+it: their pages reach the browser through a hub.
 
 ```js
 import { securityHeaders } from '@defra/lis-infra-ui-services/security-headers'
@@ -583,6 +584,12 @@ Joi is not a dependency of this package: a journey only calls the schemas it is 
 ### Environment variables
 
 The package reads no environment variables itself. It takes all its settings from the `config` object the consuming app passes in. In the example above, `MAINTENANCE_ENABLED` and `MAINTENANCE_AVAILABLE_FROM` are variables the hub defines in its own config.
+
+## Building a spoke
+
+A working spoke that uses this package is in [lis-dev](https://github.com/DEFRA/lis-dev) at
+`templates/unicorn-home`; its README lists each shared pattern with the file that shows it. Create a
+new spoke from it with `.bin/new-spoke` in lis-dev.
 
 ## Prerequisites
 
