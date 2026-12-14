@@ -109,6 +109,59 @@ test('enhances an input using its source and component options', () => {
   assert.equal(element.input.remove.mock.calls.length, 1)
 })
 
+test('suggests items whatever the spacing and case of the typing when spaces are ignored', () => {
+  const element = createElement({
+    source: ['UK123456700123', 'UK 123456 700124', 'UK654321700123']
+  })
+  element.dataset.ignoreSpaces = 'true'
+  const populateResults = vi.fn()
+
+  initAutocomplete(element)
+  const { source } = accessibleAutocomplete.mock.calls[0][0]
+  source('uk 1234 56', populateResults)
+
+  assert.deepEqual(populateResults.mock.calls[0][0], [
+    'UK123456700123',
+    'UK 123456 700124'
+  ])
+})
+
+test('suggests nothing when no item has the typed text and spaces are ignored', () => {
+  const element = createElement({ source: ['UK123456700123'] })
+  element.dataset.ignoreSpaces = 'true'
+  const populateResults = vi.fn()
+
+  initAutocomplete(element)
+  const { source } = accessibleAutocomplete.mock.calls[0][0]
+  source('uk 999', populateResults)
+
+  assert.deepEqual(populateResults.mock.calls[0][0], [])
+})
+
+test('suggests every item for an empty query when spaces are ignored', () => {
+  const element = createElement({ source: ['UK123456700123'] })
+  element.dataset.ignoreSpaces = 'true'
+  const populateResults = vi.fn()
+
+  initAutocomplete(element)
+  const { source } = accessibleAutocomplete.mock.calls[0][0]
+  source('', populateResults)
+
+  assert.deepEqual(populateResults.mock.calls[0][0], ['UK123456700123'])
+})
+
+test('suggests nothing when only spaces are typed and spaces are ignored', () => {
+  const element = createElement({ source: ['UK123456700123'] })
+  element.dataset.ignoreSpaces = 'true'
+  const populateResults = vi.fn()
+
+  initAutocomplete(element)
+  const { source } = accessibleAutocomplete.mock.calls[0][0]
+  source('  ', populateResults)
+
+  assert.deepEqual(populateResults.mock.calls[0][0], [])
+})
+
 test('copies input attributes and preserves descriptions after input', async () => {
   const original = createInput({ id: '' })
   original.setAttribute('aria-describedby', 'species-hint species-error')

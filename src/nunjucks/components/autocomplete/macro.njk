@@ -12,6 +12,7 @@
     {% if params.displayMenu %}data-display-menu="{{ params.displayMenu }}"{% endif %}
     {% if params.minLength %}data-min-length="{{ params.minLength }}"{% endif %}
     {% if params.showAllValues %}data-show-all-values="true"{% endif %}
+    {% if params.ignoreSpaces and not hasValues %}data-ignore-spaces="true"{% endif %}
     {% if hasValues and params.classes %}data-input-classes="{{ params.classes }}"{% endif %}
   >
     {% if hasValues %}
