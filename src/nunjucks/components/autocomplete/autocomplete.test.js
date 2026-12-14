@@ -72,6 +72,38 @@ test('passes enhancement options through data attributes', () => {
   assert.match(html, /data-show-all-values="true"/)
 })
 
+test('marks the component to ignore spaces when asked', () => {
+  const html = render({
+    name: 'earTagNumber',
+    label: { text: 'Ear tag number' },
+    items: ['UK123456700123'],
+    ignoreSpaces: true
+  })
+
+  assert.match(html, /data-ignore-spaces="true"/)
+})
+
+test('does not mark the component to ignore spaces unless asked', () => {
+  const html = render({
+    name: 'earTagNumber',
+    label: { text: 'Ear tag number' },
+    items: ['UK123456700123']
+  })
+
+  assert.doesNotMatch(html, /data-ignore-spaces/)
+})
+
+test('does not mark a component of items with values to ignore spaces', () => {
+  const html = render({
+    name: 'breed',
+    label: { text: 'Breed' },
+    items: [{ value: 'AA', text: 'Aberdeen Angus (AA)' }],
+    ignoreSpaces: true
+  })
+
+  assert.doesNotMatch(html, /data-ignore-spaces/)
+})
+
 test('renders items with values as a GOV.UK select that submits the value', () => {
   const html = render({
     id: 'breed',

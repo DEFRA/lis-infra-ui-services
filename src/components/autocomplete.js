@@ -66,6 +66,36 @@ function preserveDescriptions(input, describedBy) {
   })
 }
 
+function comparableText(text) {
+  return text.replaceAll(/\s/g, '').toLowerCase()
+}
+
+/**
+ * A source that matches what is typed against the items with the spaces of
+ * both left out, so an item is suggested however the typing is spaced.
+ *
+ * @param {Array<string>} items the suggestions
+ * @returns {Function} source function for accessible-autocomplete
+ */
+function spaceTolerantSource(items) {
+  const candidates = items.map((item) => ({
+    item,
+    comparable: comparableText(item)
+  }))
+
+  return (query, populateResults) => {
+    const typed = comparableText(query)
+    // Only spaces is nothing to match yet. An empty query is the library
+    // asking for every item (showAllValues).
+    const matches =
+      query && !typed
+        ? []
+        : candidates.filter(({ comparable }) => comparable.includes(typed))
+
+    populateResults(matches.map(({ item }) => item))
+  }
+}
+
 /**
  * The enhancement options a component root carries as data attributes.
  *
@@ -188,7 +218,9 @@ export function initAutocomplete(element) {
     element: mountElement,
     id: originalInput.id || originalInput.name,
     name: originalInput.name,
-    source,
+    source: booleanOption(element, 'ignoreSpaces', false)
+      ? spaceTolerantSource(source)
+      : source,
     defaultValue: originalInput.value,
     required: originalInput.required,
     inputClasses: originalInput.className,
