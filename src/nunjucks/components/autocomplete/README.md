@@ -44,6 +44,9 @@ Additional options are:
 - `displayMenu`: `inline` (default) or `overlay`
 - `minLength`: characters required before showing results; defaults to `0`
 - `showAllValues`: show all results when the input is selected
+- `ignoreSpaces`: match what is typed against the items with the spaces of
+  both left out, so `uk 123` suggests `UK123456700123`. For items without
+  values only; the server must make the same allowance for what is submitted
 - `containerClasses`: classes for the outer enhancement container
 
 ## Items with values
