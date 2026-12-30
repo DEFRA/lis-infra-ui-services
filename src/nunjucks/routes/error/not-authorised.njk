@@ -1,20 +1,15 @@
-{# LRS-0017 Sorry, you are not authorised to view this page
-   LRS-0018 Check your details are correct and try again.
-   LRS-0019 If you think this is incorrect...
-   LRS-0020 Sign out
-   LRS-0021 Sign in #}
 {% extends 'layouts/page.njk' %}
 
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <h1 class="govuk-heading-l">{{ copy('LRS-0017') }}</h1>
-      <p class="govuk-body">{{ copy('LRS-0018') }}</p>
-      <p class="govuk-body">{{ copy('LRS-0019', { contactHref: errorPages.contactHref }) }}</p>
+      <h1 class="govuk-heading-l">{{ copy('shared.title.notAuthorised') }}</h1>
+      <p class="govuk-body">{{ copy('shared.body.notAuthorisedCheck') }}</p>
+      <p class="govuk-body">{{ copy('shared.body.notAuthorisedContact', { contactHref: errorPages.contactHref }) }}</p>
       {% if signOutHref %}
-        <a href="{{ signOutHref }}" role="button" draggable="false" class="govuk-button" data-module="govuk-button">{{ copy('LRS-0020') }}</a>
+        <a href="{{ signOutHref }}" role="button" draggable="false" class="govuk-button" data-module="govuk-button">Sign out</a>
       {% elif signInHref %}
-        <a href="{{ signInHref }}" role="button" draggable="false" class="govuk-button" data-module="govuk-button">{{ copy('LRS-0021') }}</a>
+        <a href="{{ signInHref }}" role="button" draggable="false" class="govuk-button" data-module="govuk-button">Sign in</a>
       {% endif %}
     </div>
   </div>

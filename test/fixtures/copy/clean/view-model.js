@@ -1,4 +1,5 @@
 export const guidanceHref = 'https://example.com/guidance'
 export const quotes = /['"`]/g
-// LRS-3002 You can’t change the keeper
-export const hintCode = 'LRS-3002'
+// 'fixture.page.hint.onlyInAComment' is not a use
+export const hintKey = 'fixture.page.hint.keeper'
+export const errorPrefix = 'fixture.page.error'

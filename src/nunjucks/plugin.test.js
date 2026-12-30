@@ -150,7 +150,7 @@ describe('createNunjucksConfig()', () => {
     const config = {
       get: vi.fn((key) => (key === 'root' ? projectRoot : false))
     }
-    const copy = { 'LRS-9001': 'Holding details' }
+    const copy = { 'cattle.death.title.holdingDetails': 'Holding details' }
 
     // Act
     let error

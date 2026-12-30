@@ -1,10 +1,3 @@
-{# LRS-0020 Sign out
-   LRS-0001 Livestock Information
-   LRS-0055 Alpha
-   LRS-0056 This is a new service – your feedback will help us to improve it.
-   LRS-0057 Privacy
-   LRS-0030 Cookies
-   LRS-0058 Accessibility statement #}
 {% extends "govuk/template.njk" %}
 
 {# Import GOVUK components globally #}
@@ -77,12 +70,12 @@
   {% if isSignedIn %}
     {% set signOutNavigationEnd %}
       <li class="govuk-service-navigation__item app-service-navigation__item--right">
-        <a class="govuk-service-navigation__link" href="{{ logoutUrl }}">{{ copy('LRS-0020') }}</a>
+        <a class="govuk-service-navigation__link" href="{{ logoutUrl }}">Sign out</a>
       </li>
     {% endset %}
   {% endif %}
   {{ govukServiceNavigation({
-    serviceName: copy('LRS-0001'),
+    serviceName: copy('shared.title.serviceName'),
     serviceUrl: serviceUrl,
     navigation: navigation,
     slots: {
@@ -94,14 +87,14 @@
 {% block headerEnd %}
   {{ govukPhaseBanner({
     tag: {
-      text: copy('LRS-0055')
+      text: "Alpha"
     },
-    text: copy('LRS-0056')
+    text: copy('shared.body.phaseBanner')
   }) }}
 {% endblock %}
 
 {% block pageTitle %}
-  {{ pageTitle }}{% if sectionName %} - {{ sectionName }}{% endif %} - {{ copy('LRS-0001') }}
+  {{ pageTitle }}{% if sectionName %} - {{ sectionName }}{% endif %} - {{ copy('shared.title.serviceName') }}
 {% endblock %}
 
 {% block beforeContent %}
@@ -120,15 +113,15 @@
       items: [
         {
           href: "https://www.gov.uk/help/privacy-notice",
-          text: copy('LRS-0057')
+          text: "Privacy"
         },
         {
           href: cookiesPath,
-          text: copy('LRS-0030')
+          text: "Cookies"
         },
         {
           href: "https://www.gov.uk/help/accessibility-statement",
-          text: copy('LRS-0058')
+          text: "Accessibility statement"
         }
       ]
     }

@@ -1,7 +1,5 @@
 import { intervalToDuration, isDate, isValid, parseISO } from 'date-fns'
 
-import { sharedCopy } from '../copy/index.js'
-
 /**
  * @param {Date | string} dateOfBirth
  * @param {Date} [now]
@@ -25,10 +23,12 @@ export function formatAge(dateOfBirth, now = new Date()) {
   // its value is zero, so years/months need a default.
   const { years = 0, months = 0 } = intervalToDuration({ start, end: now })
 
+  const yearsText = `${years} year${years === 1 ? '' : 's'}`
+  const monthsText = `${months} month${months === 1 ? '' : 's'}`
+
   if (years === 0 && months === 0) {
-    return sharedCopy('LRS-0068') // LRS-0068 Less than 1 month
+    return 'Less than 1 month'
   }
 
-  // LRS-0067 {years} years
-  return sharedCopy('LRS-0067', { years, months })
+  return `${yearsText}, ${monthsText}`
 }

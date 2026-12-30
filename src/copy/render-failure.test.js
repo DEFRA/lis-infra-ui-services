@@ -44,7 +44,7 @@ async function createServer(handler) {
   return server
 }
 
-describe('a code that is in no language file', () => {
+describe('a key that is in no language file', () => {
   afterEach(async () => {
     vi.clearAllMocks()
     await server?.stop()
@@ -70,7 +70,7 @@ describe('a code that is in no language file', () => {
 
   test('in a handler gives the problem with the service page', async () => {
     // Arrange
-    await createServer((_h, copy) => copy('LRS-9999'))
+    await createServer((_h, copy) => copy('cattle.death.title.missing'))
 
     // Act
     const response = await server.inject({ method: 'GET', url: '/' })

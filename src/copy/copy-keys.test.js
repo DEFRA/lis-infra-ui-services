@@ -2,17 +2,17 @@ import path from 'node:path'
 
 import { describe, expect, test } from 'vitest'
 
-import { checkCopyCodes } from './check-codes.js'
+import { checkCopyKeys } from './check-keys.js'
 import { en } from './en.js'
 
-describe('copy codes', () => {
-  test('every code used is in the language file, and every entry is used and quoted', () => {
+describe('copy keys', () => {
+  test('every key used is in the language file, every entry is used, and every key is shared.<kind>.<field>[.<scenario>]', () => {
     // Act
-    const problems = checkCopyCodes({
+    const problems = checkCopyKeys({
       sourceDir: path.resolve(import.meta.dirname, '..'),
       languageFilePath: path.resolve(import.meta.dirname, 'en.js'),
       entries: en,
-      block: { from: 'LRS-0001', to: 'LRS-0499' }
+      prefix: 'shared'
     })
 
     // Assert

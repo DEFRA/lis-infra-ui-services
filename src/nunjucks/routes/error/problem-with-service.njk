@@ -1,14 +1,11 @@
-{# LRS-0026 Sorry, there is a problem with the service
-   LRS-0027 Try again later.
-   LRS-0025 British Cattle Movement Service (BCMS) #}
 {% extends 'layouts/page.njk' %}
 
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <h1 class="govuk-heading-l">{{ copy('LRS-0026') }}</h1>
-      <p class="govuk-body">{{ copy('LRS-0027') }}</p>
-      <p class="govuk-body">{{ copy('LRS-0025', { contactHref: errorPages.contactHref }) }}</p>
+      <h1 class="govuk-heading-l">{{ copy('shared.title.problemWithService') }}</h1>
+      <p class="govuk-body">{{ copy('shared.body.problemTryLater') }}</p>
+      <p class="govuk-body">{{ copy('shared.body.contactBcms', { contactHref: errorPages.contactHref }) }}</p>
     </div>
   </div>
 {% endblock %}

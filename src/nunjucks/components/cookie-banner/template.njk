@@ -1,30 +1,22 @@
-{# LRS-0002 Cookies on Livestock Information
-   LRS-0003 We use some essential cookies to make this service work.
-   LRS-0004 We’d also like to use analytics cookies so we can...
-   LRS-0005 Accept analytics cookies
-   LRS-0006 Reject analytics cookies
-   LRS-0007 View cookies
-   LRS-0008 change your cookie settings
-   LRS-0009 Hide cookie message -#}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 
 {# Hand-written rather than govukCookieBanner so the question is a form
    that works without JavaScript; the markup matches the GOV.UK component. #}
-<div class="govuk-cookie-banner" data-nosnippet role="region" aria-label="{{ copy('LRS-0002') }}" data-module="lis-cookie-banner">
+<div class="govuk-cookie-banner" data-nosnippet role="region" aria-label="Cookies on Livestock Information" data-module="lis-cookie-banner">
   <form method="post" action="{{ params.cookiesPath }}" class="govuk-cookie-banner__message govuk-width-container" data-cookie-banner-question>
     <div class="govuk-grid-row">
       <div class="govuk-grid-column-two-thirds">
-        <h2 class="govuk-cookie-banner__heading govuk-heading-m">{{ copy('LRS-0002') }}</h2>
+        <h2 class="govuk-cookie-banner__heading govuk-heading-m">{{ copy('shared.heading.cookieBanner') }}</h2>
         <div class="govuk-cookie-banner__content">
-          <p class="govuk-body">{{ copy('LRS-0003') }}</p>
-          <p class="govuk-body">{{ copy('LRS-0004') }}</p>
+          <p class="govuk-body">{{ copy('shared.body.cookieBannerEssential') }}</p>
+          <p class="govuk-body">{{ copy('shared.body.cookieBannerAnalytics') }}</p>
         </div>
       </div>
     </div>
     <div class="govuk-button-group">
-      {{ govukButton({ text: copy('LRS-0005'), type: "submit", name: "analytics", value: "yes" }) }}
-      {{ govukButton({ text: copy('LRS-0006'), type: "submit", name: "analytics", value: "no" }) }}
-      <a class="govuk-link" href="{{ params.cookiesPath }}">{{ copy('LRS-0007') }}</a>
+      {{ govukButton({ text: "Accept analytics cookies", type: "submit", name: "analytics", value: "yes" }) }}
+      {{ govukButton({ text: "Reject analytics cookies", type: "submit", name: "analytics", value: "no" }) }}
+      <a class="govuk-link" href="{{ params.cookiesPath }}">View cookies</a>
     </div>
   </form>
 
@@ -32,12 +24,12 @@
     <div class="govuk-grid-row">
       <div class="govuk-grid-column-two-thirds">
         <div class="govuk-cookie-banner__content">
-          <p class="govuk-body">{{ copy('LRS-0008', { cookiesHref: params.cookiesPath }) }}</p>
+          <p class="govuk-body">{{ copy('shared.notification.cookieBannerDecision', { cookiesHref: params.cookiesPath }) }}</p>
         </div>
       </div>
     </div>
     <div class="govuk-button-group">
-      {{ govukButton({ text: copy('LRS-0009'), type: "button", attributes: { "data-cookie-banner-hide": "" } }) }}
+      {{ govukButton({ text: "Hide cookie message", type: "button", attributes: { "data-cookie-banner-hide": "" } }) }}
     </div>
   </div>
 </div>

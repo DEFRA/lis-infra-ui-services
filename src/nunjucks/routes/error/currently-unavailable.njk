@@ -1,14 +1,11 @@
-{# LRS-0026 Sorry, there is a problem with the service
-   LRS-0028 {context} are currently unavailable.
-   LRS-0029 Refresh the page in your browser or try again later. #}
 {% extends 'layouts/page.njk' %}
 
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <h1 class="govuk-heading-l">{{ copy('LRS-0026') }}</h1>
-      <p class="govuk-body">{{ copy('LRS-0028', { context: context }) }}</p>
-      <p class="govuk-body">{{ copy('LRS-0029') }}</p>
+      <h1 class="govuk-heading-l">{{ copy('shared.title.problemWithService') }}</h1>
+      <p class="govuk-body">{{ copy('shared.body.currentlyUnavailable', { context: context }) }}</p>
+      <p class="govuk-body">{{ copy('shared.body.currentlyUnavailableRefresh') }}</p>
     </div>
   </div>
 {% endblock %}

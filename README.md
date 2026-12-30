@@ -298,22 +298,59 @@ createNunjucksConfig({
 
 ### Copy
 
-An app's or hub's copy is held in one language file, `src/server/copy/en.js`: one plain object, keyed by code, with no imports and no functions. This package's own is [src/copy/en.js](./src/copy/en.js).
+An app's or hub's prose is held in one language file, `src/server/copy/en.js`: one flat object, keyed by readable dotted keys, with no imports and no functions. This package's own is [src/copy/en.js](./src/copy/en.js).
 
 ```js
 export const en = {
-  'LRS-3001': 'Deaths reported for {cph}',
-  'LRS-3002':
+  'cattle.death.title.deathsReported': 'Deaths reported for {cph}',
+  'cattle.death.body.total':
     '{count, plural, one {{count} death reported} other {{count} deaths reported}}',
-  'LRS-3003': { html: '<strong>No holdings</strong> match ‘{search}’' }
+  'cattle.death.body.noMatches': {
+    html: '<strong>No holdings</strong> match ‘{search}’'
+  },
+  'cattle.death.label.dateOfDeath': 'Date of death',
+  'cattle.death.error.dateOfDeath.required': 'Enter the date of death',
+  'cattle.death.error.dateOfDeath.beforeBirth':
+    'Date of death must be on or after {dateOfBirth}'
 }
 ```
 
-- A code is `LRS-` and four digits. It carries no meaning and is never reused or renumbered. Each repo takes its codes from its own block, listed in lis-dev's `.tools/copy-table/blocks.json`; this package's is `LRS-0001` to `LRS-0499`.
+A key is `<prefix>.<kind>.<field>` or `<prefix>.<kind>.<field>.<scenario>`, each part a camelCase word:
+
+- The prefix is `<species>.<taxonomy>` in a spoke, such as `cattle.death`, `frontOffice` or `backOffice` in a hub, and `shared` in this package.
+- The field is the form field, or the page's name for text that belongs to a page. There is no part for the page: where two pages word one field differently, the field or scenario says which.
+- The kind is one of `COPY_KINDS`:
+
+| Kind           | Used for                                                                                                   |
+| -------------- | ---------------------------------------------------------------------------------------------------------- |
+| `title`        | the page title, and its `h1` when the words are the same                                                   |
+| `heading`      | an `h1` that differs from the title, an `h2` or `h3`, a caption above an `h1`, and the error summary title |
+| `label`        | a field's label or legend                                                                                  |
+| `hint`         | a field's hint                                                                                             |
+| `error`        | an error message, with the validation code as the scenario                                                 |
+| `body`         | paragraphs, list items and result counts                                                                   |
+| `inset`        | inset text                                                                                                 |
+| `warning`      | warning text                                                                                               |
+| `panel`        | the body of a confirmation panel                                                                           |
+| `notification` | a notification banner, or the cookie banner's confirmation                                                 |
+
+Only prose goes in the file. These stay inline, in the template or view model:
+
+- button and link text
+- table headers and captions, and summary list keys
+- tags and status words, and stand-ins for a missing value, such as "Not supplied"
+- visually hidden text and `aria-label`s
+- radio and select options
+- the names that fill "{context} are currently unavailable"
+- ages, and times such as "midnight"
+- the cells of the cookie tables
+
+How an entry is written:
+
 - A string is plain text, which Nunjucks escapes as usual. Only an entry of the form `{ html: '...' }` may hold markup: it comes back marked safe, with every value put into it escaped. Keep `href`s out of the file and pass them in as values.
 - Strings are [ICU MessageFormat](https://unicode-org.github.io/icu/userguide/format_parse/messages/), limited to `{name}` placeholders and `plural`. In a plural write `{count}`, not `#`. Format dates and numbers before passing them. Apostrophes of both kinds print as typed.
 
-`createCopy` merges the app's file with this package's and returns the lookup. It throws, so the app does not start, if a code is malformed or in both files, or an entry is not valid.
+`createCopy` merges the app's file with this package's and returns the lookup. It throws, so the app does not start, if a key is malformed or in both files, or an entry is not valid.
 
 ```js
 // src/server/copy/index.js
@@ -325,64 +362,47 @@ export const copy = createCopy(en)
 
 Pass it to `createNunjucksConfig({ config, logger, copy })` to make it a global in every template. An app that leaves it out gets this package's own copy only, which is what the shared templates need.
 
-Codes say nothing to a reader, so each file quotes the copy it uses in comments. A template lists its codes in one comment at the top, one to a line; JavaScript has a comment on the line of the use or the line above. The words can be any part of the message, and can end in `...`.
-
 ```njk
-{# LRS-3001 Deaths reported for {cph}
-   LRS-3002 {count} deaths reported #}
-<h1 class="govuk-heading-l">{{ copy('LRS-3001', { cph: cph }) }}</h1>
-<p class="govuk-body">{{ copy('LRS-3002', { count: total }) }}</p>
+<h1 class="govuk-heading-l">{{ copy('cattle.death.title.deathsReported', { cph: cph }) }}</h1>
+<p class="govuk-body">{{ copy('cattle.death.body.total', { count: total }) }}</p>
 ```
 
-```js
-// LRS-3001 Deaths reported for
-const pageTitle = copy('LRS-3001', { cph })
-```
-
-For validation errors, `messageCode(map, field, code)` gives the message code from a route's own map, and throws if there is none:
-
-```js
-import { messageCode } from '@defra/lis-infra-ui-services/copy'
-
-const messageCodes = {
-  dateOfDeath: {
-    required: 'LRS-3010', // LRS-3010 Enter the date of death
-    future: 'LRS-3011' // LRS-3011 Date of death must be today or in the past
-  }
-}
-
-copy(messageCode(messageCodes, 'dateOfDeath', 'required'))
-```
-
-For a page's validation errors, `errorMessages(copy, map, errors)` takes a list of `{ field, code }` and returns the `errorList` for the error summary and the `fieldErrors` for the inputs, using the same map. With no errors both are empty. If a field has two errors, both are listed and the later one is its field error. The messages cannot take placeholder values.
+For a page's validation errors, `errorMessages(copy, prefix, errors, { fields, values })` takes a list of `{ field, code }` and returns the `errorList` for the error summary and the `fieldErrors` for the inputs. The prefix is the key up to and including the kind; the field and code make the rest. With no errors both are empty. If a field has two errors, both are listed and the later one is its field error.
 
 ```js
 import { errorMessages } from '@defra/lis-infra-ui-services/copy'
 import { copy } from '../copy/index.js'
 
-const { errorList, fieldErrors } = errorMessages(copy, messageCodes, [
+const { errorList, fieldErrors } = errorMessages(copy, 'cattle.death.error', [
   { field: 'dateOfDeath', code: 'required' }
 ])
 // errorList: [{ text: 'Enter the date of death', href: '#dateOfDeath' }]
 // fieldErrors: { dateOfDeath: { text: 'Enter the date of death' } }
 ```
 
-The lookup throws on a code that is in no language file, and on a placeholder with no value. In a handler that gives the problem with the service page, but a template renders after `onPreResponse`, so there the user gets hapi's bare JSON 500. Every repo with a language file must therefore have this test, `src/server/copy/copy-codes.test.js`, which fails on a missing, unused or out-of-block code and on a comment that is missing or no longer matches:
+Both options can be left out:
+
+- `fields` gives the key's field for a form field whose key names it differently, for example `{ earTag: 'registeredEarTag' }`. The `href` and `fieldErrors` keep the form field's name.
+- `values` gives the placeholder values: an object, or a function that takes the error and returns one.
+
+`errorText(copy, prefix, error, { fields, values })` gives the words for a single error.
+
+The lookup throws on a key that is in no language file, and on a placeholder with no value. In a handler that gives the problem with the service page, but a template renders after `onPreResponse`, so there the user gets hapi's bare JSON 500. Every repo with a language file must therefore have this test, `src/server/copy/copy-keys.test.js`, which fails on a missing, unused or malformed key:
 
 ```js
 import path from 'node:path'
 
-import { checkCopyCodes } from '@defra/lis-infra-ui-services/copy/check'
+import { checkCopyKeys } from '@defra/lis-infra-ui-services/copy/check'
 import { en } from './en.js'
 
-describe('copy codes', () => {
-  test('every code used is in a language file, and every entry is used and quoted', () => {
+describe('copy keys', () => {
+  test('every key used is in a language file, and every entry is used', () => {
     // Act
-    const problems = checkCopyCodes({
+    const problems = checkCopyKeys({
       sourceDir: path.resolve(import.meta.dirname, '../..'),
       languageFilePath: path.resolve(import.meta.dirname, 'en.js'),
       entries: en,
-      block: { from: 'LRS-3000', to: 'LRS-3499' }
+      prefix: 'cattle.death'
     })
 
     // Assert
@@ -390,6 +410,8 @@ describe('copy codes', () => {
   })
 })
 ```
+
+Write keys as whole quoted strings, so the check can find them. The one exception is the prefix given to `errorMessages` and `errorText`: a quoted `'cattle.death.error'` counts as a use of every entry under it, so each validation code still needs its own view model test.
 
 The copy in the browser scripts (the date picker and the cookie banner) stays in the scripts. Do not import `/copy` into client JavaScript: it would put the whole language file in the bundle.
 

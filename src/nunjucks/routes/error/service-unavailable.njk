@@ -1,19 +1,15 @@
-{# LRS-0022 Sorry, the service is unavailable
-   LRS-0023 You will be able to use the service from {availableFrom}.
-   LRS-0024 You will be able to use the service later.
-   LRS-0025 British Cattle Movement Service (BCMS) #}
 {% extends 'layouts/page.njk' %}
 
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <h1 class="govuk-heading-l">{{ copy('LRS-0022') }}</h1>
+      <h1 class="govuk-heading-l">{{ copy('shared.title.serviceUnavailable') }}</h1>
       {% if availableFrom %}
-        <p class="govuk-body">{{ copy('LRS-0023', { availableFrom: availableFrom }) }}</p>
+        <p class="govuk-body">{{ copy('shared.body.serviceUnavailableFrom', { availableFrom: availableFrom }) }}</p>
       {% else %}
-        <p class="govuk-body">{{ copy('LRS-0024') }}</p>
+        <p class="govuk-body">{{ copy('shared.body.serviceUnavailableLater') }}</p>
       {% endif %}
-      <p class="govuk-body">{{ copy('LRS-0025', { contactHref: errorPages.contactHref }) }}</p>
+      <p class="govuk-body">{{ copy('shared.body.contactBcms', { contactHref: errorPages.contactHref }) }}</p>
     </div>
   </div>
 {% endblock %}

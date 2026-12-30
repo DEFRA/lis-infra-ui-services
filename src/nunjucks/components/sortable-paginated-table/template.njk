@@ -1,8 +1,3 @@
-{# LRS-0061 (column headers with links are sortable).
-   LRS-0062 {caption} table
-   LRS-0063 Table
-   LRS-0064 Showing {start} to {end} of {total} results
-   LRS-0065 Showing {total} results -#}
 {% from "govuk/components/table/macro.njk" import govukTable %}
 {% from "govuk/components/pagination/macro.njk" import govukPagination %}
 {% from "scrollable-pane/macro.njk" import lisScrollablePane %}
@@ -49,10 +44,10 @@
 {%- endfor -%}
 
 {%- set captionHtml -%}
-  {{ params.caption }}{% if sortableColumns | length %}<span class="govuk-visually-hidden"> {{ copy('LRS-0061') }}</span>{% endif %}
+  {{ params.caption }}{% if sortableColumns | length %}<span class="govuk-visually-hidden"> (column headers with links are sortable).</span>{% endif %}
 {%- endset -%}
 
-{% call lisScrollablePane({ label: copy('LRS-0062', { caption: params.caption }) if params.caption else copy('LRS-0063') }) %}
+{% call lisScrollablePane({ label: (params.caption ~ ' table') if params.caption else 'Table' }) %}
   {{ govukTable({
     caption: (captionHtml | safe) if params.caption else undefined,
     captionClasses: params.captionClasses or "govuk-visually-hidden",
@@ -81,9 +76,9 @@
     {%- elif summary.text -%}
       {{ summary.text }}
     {%- elif totalPages > 1 -%}
-      {{ copy('LRS-0064', { start: startItem, end: endItem, total: totalItems }) }}
+      {{ copy('shared.body.resultsRange', { start: startItem, end: endItem, total: totalItems }) }}
     {%- else -%}
-      {{ copy('LRS-0065', { total: totalItems }) }}
+      {{ copy('shared.body.resultsTotal', { total: totalItems }) }}
     {%- endif -%}
   {%- endset -%}
 

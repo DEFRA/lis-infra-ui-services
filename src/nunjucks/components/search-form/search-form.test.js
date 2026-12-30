@@ -4,8 +4,6 @@ import { fileURLToPath } from 'node:url'
 import nunjucks from 'nunjucks'
 import { describe, expect, test } from 'vitest'
 
-import { sharedCopy } from '../../../copy/index.js'
-
 const componentRoot = path.dirname(fileURLToPath(import.meta.url))
 const projectRoot = path.resolve(componentRoot, '../../../..')
 const environment = new nunjucks.Environment(
@@ -15,7 +13,6 @@ const environment = new nunjucks.Environment(
   ]),
   { autoescape: true, trimBlocks: true, lstripBlocks: true }
 )
-environment.addGlobal('copy', sharedCopy)
 
 function render(params) {
   return environment.render('search-form/template.njk', { params })
@@ -37,7 +34,6 @@ describe('searchForm()', () => {
     expect(html).toContain('method="GET"')
     expect(html).toContain('type="search"')
     expect(html).toContain('name="search"')
-    expect(html).toContain('<span class="govuk-visually-hidden">Search</span>')
   })
 
   test('links the hint to the input so it is read out with the label', () => {

@@ -15,10 +15,10 @@ import {
 } from './cookies-policy.js'
 
 const PLUGIN_NAME = 'lis-cookies'
-const PAGE_TITLE = sharedCopy('LRS-0030') // LRS-0030 Cookies
+const PAGE_TITLE = sharedCopy('shared.title.cookies')
 const VIEW = 'cookies/index'
 // The sentence of the currently unavailable page, after the page's heading.
-const ERROR_CONTEXT = sharedCopy('LRS-0052') // LRS-0052 Cookie settings
+const ERROR_CONTEXT = 'Cookie settings'
 const CONSENT_VALUES = new Set(['yes', 'no'])
 // Only used to resolve a candidate path; never appears in output.
 const PROBE_ORIGIN = 'https://same-origin.invalid'

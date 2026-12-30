@@ -15,7 +15,7 @@
     "./cookies": "./src/cookies/index.js",
     "./cookies/cookies-policy": "./src/cookies/cookies-policy.js",
     "./copy": "./src/copy/index.js",
-    "./copy/check": "./src/copy/check-codes.js",
+    "./copy/check": "./src/copy/check-keys.js",
     "./csrf": "./src/csrf/index.js",
     "./components/autocomplete": "./src/components/autocomplete.js",
     "./components/cookie-banner": "./src/components/cookie-banner.js",
