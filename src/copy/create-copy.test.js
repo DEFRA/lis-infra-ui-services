@@ -1,7 +1,7 @@
 import nunjucks from 'nunjucks'
 import { describe, expect, test } from 'vitest'
 
-import { createCopy, messageCode } from './create-copy.js'
+import { createCopy, errorMessages, messageCode } from './create-copy.js'
 
 describe('createCopy()', () => {
   test('returns a plain entry as written', () => {
@@ -582,5 +582,136 @@ describe('messageCode()', () => {
 
     // Assert
     expect(error?.message).toBe('No message for dateOfDeath required')
+  })
+})
+
+describe('errorMessages()', () => {
+  const entries = {
+    'LRS-9001': 'Enter the date of death',
+    'LRS-9002': 'Date of death must be in the past',
+    'LRS-9003': 'Enter the ear tag number'
+  }
+  const map = {
+    dateOfDeath: { required: 'LRS-9001', future: 'LRS-9002' },
+    earTag: { required: 'LRS-9003' }
+  }
+
+  test('lists one error and keys it by its field', () => {
+    // Arrange
+    const copy = createCopy(entries)
+    const errors = [{ field: 'dateOfDeath', code: 'required' }]
+
+    // Act
+    const result = errorMessages(copy, map, errors)
+
+    // Assert
+    expect(result).toEqual({
+      errorList: [{ text: 'Enter the date of death', href: '#dateOfDeath' }],
+      fieldErrors: { dateOfDeath: { text: 'Enter the date of death' } }
+    })
+  })
+
+  test('keeps the order of errors on different fields', () => {
+    // Arrange
+    const copy = createCopy(entries)
+    const errors = [
+      { field: 'earTag', code: 'required' },
+      { field: 'dateOfDeath', code: 'required' }
+    ]
+
+    // Act
+    const result = errorMessages(copy, map, errors)
+
+    // Assert
+    expect(result).toEqual({
+      errorList: [
+        { text: 'Enter the ear tag number', href: '#earTag' },
+        { text: 'Enter the date of death', href: '#dateOfDeath' }
+      ],
+      fieldErrors: {
+        earTag: { text: 'Enter the ear tag number' },
+        dateOfDeath: { text: 'Enter the date of death' }
+      }
+    })
+  })
+
+  test('lists both errors on a field and keeps the later one for the field', () => {
+    // Arrange
+    const copy = createCopy(entries)
+    const errors = [
+      { field: 'dateOfDeath', code: 'required' },
+      { field: 'dateOfDeath', code: 'future' }
+    ]
+
+    // Act
+    const result = errorMessages(copy, map, errors)
+
+    // Assert
+    expect(result).toEqual({
+      errorList: [
+        { text: 'Enter the date of death', href: '#dateOfDeath' },
+        { text: 'Date of death must be in the past', href: '#dateOfDeath' }
+      ],
+      fieldErrors: {
+        dateOfDeath: { text: 'Date of death must be in the past' }
+      }
+    })
+  })
+
+  test('returns empty results for no errors', () => {
+    // Arrange
+    const copy = createCopy(entries)
+    const errors = []
+
+    // Act
+    const result = errorMessages(copy, map, errors)
+
+    // Assert
+    expect(result).toEqual({ errorList: [], fieldErrors: {} })
+  })
+
+  test('returns empty results when errors are left out', () => {
+    // Arrange
+    const copy = createCopy(entries)
+
+    // Act
+    const result = errorMessages(copy, map)
+
+    // Assert
+    expect(result).toEqual({ errorList: [], fieldErrors: {} })
+  })
+
+  test('throws for an unknown field', () => {
+    // Arrange
+    const copy = createCopy(entries)
+    const errors = [{ field: 'breed', code: 'required' }]
+
+    // Act
+    let error
+    try {
+      errorMessages(copy, map, errors)
+    } catch (e) {
+      error = e
+    }
+
+    // Assert
+    expect(error?.message).toBe('No message for breed required')
+  })
+
+  test('throws for an unknown validation code', () => {
+    // Arrange
+    const copy = createCopy(entries)
+    const errors = [{ field: 'earTag', code: 'future' }]
+
+    // Act
+    let error
+    try {
+      errorMessages(copy, map, errors)
+    } catch (e) {
+      error = e
+    }
+
+    // Assert
+    expect(error?.message).toBe('No message for earTag future')
   })
 })

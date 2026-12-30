@@ -354,6 +354,19 @@ const messageCodes = {
 copy(messageCode(messageCodes, 'dateOfDeath', 'required'))
 ```
 
+For a page's validation errors, `errorMessages(copy, map, errors)` takes a list of `{ field, code }` and returns the `errorList` for the error summary and the `fieldErrors` for the inputs, using the same map. With no errors both are empty. If a field has two errors, both are listed and the later one is its field error. The messages cannot take placeholder values.
+
+```js
+import { errorMessages } from '@defra/lis-infra-ui-services/copy'
+import { copy } from '../copy/index.js'
+
+const { errorList, fieldErrors } = errorMessages(copy, messageCodes, [
+  { field: 'dateOfDeath', code: 'required' }
+])
+// errorList: [{ text: 'Enter the date of death', href: '#dateOfDeath' }]
+// fieldErrors: { dateOfDeath: { text: 'Enter the date of death' } }
+```
+
 The lookup throws on a code that is in no language file, and on a placeholder with no value. In a handler that gives the problem with the service page, but a template renders after `onPreResponse`, so there the user gets hapi's bare JSON 500. Every repo with a language file must therefore have this test, `src/server/copy/copy-codes.test.js`, which fails on a missing, unused or out-of-block code and on a comment that is missing or no longer matches:
 
 ```js

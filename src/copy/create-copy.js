@@ -154,3 +154,27 @@ export function messageCode(map, field, code) {
   }
   return fieldCodes[code]
 }
+
+/**
+ * The error summary list and the field errors for a page's validation errors,
+ * worded from a route's own map.
+ * @param {CopyLookup} copy
+ * @param {{ [field: string]: { [code: string]: string } }} map
+ * @param {{ field: string, code: string }[]} [errors]
+ * @returns {{ errorList: { text: string, href: string }[], fieldErrors: { [field: string]: { text: string } } }}
+ */
+export function errorMessages(copy, map, errors = []) {
+  const messages = errors.map(({ field, code }) => ({
+    field,
+    text: copy(messageCode(map, field, code))
+  }))
+  const errorList = messages.map(({ field, text }) => ({
+    text,
+    href: `#${field}`
+  }))
+  const fieldErrors = Object.fromEntries(
+    messages.map(({ field, text }) => [field, { text }])
+  )
+
+  return { errorList, fieldErrors }
+}
