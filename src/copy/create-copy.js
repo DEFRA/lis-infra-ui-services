@@ -21,7 +21,8 @@ const PLURAL = 6
  * @callback CopyLookup
  * @param {string} code
  * @param {object} [values] - a value for each placeholder in the entry
- * @returns {string | object} the text, or a Nunjucks SafeString for an HTML entry
+ * @returns {string} the text; for an HTML entry it is a Nunjucks SafeString,
+ *   which is a String, so callers treat both alike
  */
 
 function getSource(code, entry) {
