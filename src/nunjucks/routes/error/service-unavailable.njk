@@ -1,15 +1,19 @@
+{# LRS-0022 Sorry, the service is unavailable
+   LRS-0023 You will be able to use the service from {availableFrom}.
+   LRS-0024 You will be able to use the service later.
+   LRS-0025 British Cattle Movement Service (BCMS) #}
 {% extends 'layouts/page.njk' %}
 
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <h1 class="govuk-heading-l">Sorry, the service is unavailable</h1>
+      <h1 class="govuk-heading-l">{{ copy('LRS-0022') }}</h1>
       {% if availableFrom %}
-        <p class="govuk-body">You will be able to use the service from {{ availableFrom }}.</p>
+        <p class="govuk-body">{{ copy('LRS-0023', { availableFrom: availableFrom }) }}</p>
       {% else %}
-        <p class="govuk-body">You will be able to use the service later.</p>
+        <p class="govuk-body">{{ copy('LRS-0024') }}</p>
       {% endif %}
-      <p class="govuk-body">Contact the <a class="govuk-link" href="{{ errorPages.contactHref }}">British Cattle Movement Service (BCMS)</a> if you need to speak to someone about your account.</p>
+      <p class="govuk-body">{{ copy('LRS-0025', { contactHref: errorPages.contactHref }) }}</p>
     </div>
   </div>
 {% endblock %}

@@ -1,0 +1,6 @@
+{# LRS-3001 Deaths reported for
+   LRS-0001 Livestock   Information
+   LRS-3003 <strong>{total}</strong> holdings ... #}
+<h1>{{ copy('LRS-3001', { cph: cph }) }}</h1>
+<p>{{ copy('LRS-0001') }}</p>
+<p>{{ copy('LRS-3003', { total: 2 }) }}</p>

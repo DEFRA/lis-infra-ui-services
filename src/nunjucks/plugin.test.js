@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import nunjucks from 'nunjucks'
+import { sharedCopy } from '../copy/index.js'
 import { createNunjucksConfig } from './plugin.js'
 
 vi.mock('nunjucks')
@@ -105,5 +106,64 @@ describe('createNunjucksConfig()', () => {
 
     // Assert
     expect(context.errorPages).toEqual(errorPages)
+  })
+
+  test("gives templates ui-services' own copy when no lookup is passed", () => {
+    // Arrange
+    const addGlobal = vi.fn()
+    mocks.nunjucksConfigure.mockReturnValueOnce({
+      addGlobal,
+      addFilter: vi.fn()
+    })
+    const config = {
+      get: vi.fn((key) => (key === 'root' ? projectRoot : false))
+    }
+
+    // Act
+    createNunjucksConfig({ config, logger: {} })
+
+    // Assert
+    expect(addGlobal).toHaveBeenCalledWith('copy', sharedCopy)
+  })
+
+  test('gives templates the lookup it is passed', () => {
+    // Arrange
+    const addGlobal = vi.fn()
+    mocks.nunjucksConfigure.mockReturnValueOnce({
+      addGlobal,
+      addFilter: vi.fn()
+    })
+    const config = {
+      get: vi.fn((key) => (key === 'root' ? projectRoot : false))
+    }
+    const copy = () => 'Holding details'
+
+    // Act
+    createNunjucksConfig({ config, logger: {}, copy })
+
+    // Assert
+    expect(addGlobal).toHaveBeenCalledWith('copy', copy)
+  })
+
+  test('refuses a copy that is not a lookup', () => {
+    // Arrange
+    const config = {
+      get: vi.fn((key) => (key === 'root' ? projectRoot : false))
+    }
+    const copy = { 'LRS-9001': 'Holding details' }
+
+    // Act
+    let error
+    try {
+      createNunjucksConfig({ config, logger: {}, copy })
+    } catch (e) {
+      error = e
+    }
+
+    // Assert
+    expect(error).toBeInstanceOf(TypeError)
+    expect(error.message).toBe(
+      'createNunjucksConfig() copy must come from createCopy()'
+    )
   })
 })

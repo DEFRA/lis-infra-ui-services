@@ -1,3 +1,5 @@
+{# LRS-0060 Error:
+   LRS-0059 Search -#}
 {%- set id = params.id or params.name or "search" -%}
 
 <form method="GET" class="lis-search-form" role="search" aria-label="{{ params.label }}">
@@ -16,7 +18,7 @@
       <input type="hidden" name="{{ field.name }}" value="{{ field.value }}">
     {%- endfor -%}
     {%- if params.errorMessage -%}
-      <p id="{{ id }}-error" class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> {{ params.errorMessage }}</p>
+      <p id="{{ id }}-error" class="govuk-error-message"><span class="govuk-visually-hidden">{{ copy('LRS-0060') }}</span> {{ params.errorMessage }}</p>
     {%- endif %}
     <div class="lis-search-form__wrapper">
       <input
@@ -33,7 +35,7 @@
             <circle cx="12.0161" cy="11.0161" r="8.51613" stroke="currentColor" stroke-width="3"></circle>
             <line x1="17.8668" y1="17.3587" x2="26.4475" y2="25.9393" stroke="currentColor" stroke-width="3"></line>
           </svg>
-          <span class="govuk-visually-hidden">Search</span>
+          <span class="govuk-visually-hidden">{{ copy('LRS-0059') }}</span>
         </button>
       </div>
     </div>

@@ -5,6 +5,7 @@ import hapiVision from '@hapi/vision'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 
+import { sharedCopy } from '../copy/index.js'
 import { createNunjucksContextBuilder } from './context.js'
 import * as filters from './filters.js'
 import * as globals from './globals.js'
@@ -99,7 +100,8 @@ function buildNunjucksEnvironment({
 
 /**
  * @import { ErrorPageLinks } from './context.js'
- * @param {{ config: object, logger: object, moduleId?: string, errorPages?: ErrorPageLinks, gtmId?: string }} options - gtmId is a hub's Google Tag Manager container id; a spoke leaves it out
+ * @import { CopyLookup } from '../copy/create-copy.js'
+ * @param {{ config: object, logger: object, moduleId?: string, errorPages?: ErrorPageLinks, gtmId?: string, copy?: CopyLookup }} options - gtmId is a hub's Google Tag Manager container id; a spoke leaves it out. copy is the app's lookup from createCopy(); left out, templates get this package's own copy only
  * @returns {object}
  */
 export function createNunjucksConfig({
@@ -107,8 +109,14 @@ export function createNunjucksConfig({
   logger,
   moduleId,
   errorPages,
-  gtmId
+  gtmId,
+  copy = sharedCopy
 }) {
+  if (typeof copy !== 'function') {
+    throw new TypeError(
+      'createNunjucksConfig() copy must come from createCopy()'
+    )
+  }
   const projectRoot = config.get('root')
   const infrastructureRoot = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -155,6 +163,7 @@ export function createNunjucksConfig({
   Object.entries(globals).forEach(([name, global]) => {
     nunjucksEnvironment.addGlobal(name, global)
   })
+  nunjucksEnvironment.addGlobal('copy', copy)
 
   Object.entries(filters).forEach(([name, filter]) => {
     nunjucksEnvironment.addFilter(name, filter)

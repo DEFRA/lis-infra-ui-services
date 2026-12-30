@@ -1,4 +1,5 @@
-<nav class="lis-sub-navigation{% if params.classes %} {{ params.classes }}{% endif %}" aria-label="{{ params.label or "Secondary navigation region" }}">
+{# LRS-0066 Secondary navigation region -#}
+<nav class="lis-sub-navigation{% if params.classes %} {{ params.classes }}{% endif %}" aria-label="{{ params.label or copy('LRS-0066') }}">
   <ul class="lis-sub-navigation__list">
     {% for item in params.items %}
       <li class="lis-sub-navigation__item{% if item.classes %} {{ item.classes }}{% endif %}">

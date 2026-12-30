@@ -6,6 +6,7 @@ import hapiVision from '@hapi/vision'
 import nunjucks from 'nunjucks'
 import { afterEach, describe, expect, test } from 'vitest'
 
+import { sharedCopy } from './copy/index.js'
 import {
   createMaintenancePlugin,
   formatAvailableFrom,
@@ -24,6 +25,7 @@ const environment = new nunjucks.Environment(
   ]),
   { autoescape: true }
 )
+environment.addGlobal('copy', sharedCopy)
 
 let server
 

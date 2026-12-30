@@ -27,6 +27,18 @@ describe('formatAge()', () => {
     expect(age).toBe('1 year, 1 month')
   })
 
+  test('it uses plural units for 2 years and 6 months', () => {
+    // Arrange
+    const dateOfBirth = '2024-03-10'
+    const now = new Date('2026-09-10')
+
+    // Act
+    const age = formatAge(dateOfBirth, now)
+
+    // Assert
+    expect(age).toBe('2 years, 6 months')
+  })
+
   test('it shows 0 months when the age is a whole number of years', () => {
     // Arrange
     const dateOfBirth = '2023-08-19'

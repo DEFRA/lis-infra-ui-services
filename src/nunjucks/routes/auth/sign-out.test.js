@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url'
 import nunjucks from 'nunjucks'
 import { describe, expect, test } from 'vitest'
 
+import { sharedCopy } from '../../../copy/index.js'
+
 const routesRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '..'
@@ -30,6 +32,7 @@ const environment = new nunjucks.Environment(
   ]),
   { autoescape: true, trimBlocks: true, lstripBlocks: true }
 )
+environment.addGlobal('copy', sharedCopy)
 
 describe('sign out page', () => {
   test('asks the user to confirm with a form posting the CSRF token, or cancel', () => {

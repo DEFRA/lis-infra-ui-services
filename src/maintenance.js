@@ -1,6 +1,7 @@
 /** @import { Plugin, Request } from '@hapi/hapi' */
 import { format, isValid, parseISO } from 'date-fns'
 
+import { sharedCopy } from './copy/index.js'
 import { serviceUnavailable } from './errors/error-pages.js'
 import { statusCodes } from './status-codes.js'
 
@@ -11,10 +12,10 @@ const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/
 function formatTime(date) {
   if (date.getMinutes() === 0) {
     if (date.getHours() === 0) {
-      return 'midnight'
+      return sharedCopy('LRS-0069') // LRS-0069 midnight
     }
     if (date.getHours() === MIDDAY_HOUR) {
-      return 'midday'
+      return sharedCopy('LRS-0070') // LRS-0070 midday
     }
     return format(date, 'haaa')
   }
@@ -50,7 +51,11 @@ function parseAvailableFrom(isoString) {
 export function formatAvailableFrom(isoString) {
   const date = parseAvailableFrom(isoString)
 
-  return `${formatTime(date)} on ${format(date, 'EEEE d MMMM yyyy')}`
+  // LRS-0071 {time} on {date}
+  return sharedCopy('LRS-0071', {
+    time: formatTime(date),
+    date: format(date, 'EEEE d MMMM yyyy')
+  })
 }
 
 /**
