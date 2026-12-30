@@ -48,7 +48,9 @@ function listSourceFiles(sourceDir, languageFilePath) {
 // Any run of segments after the kind is taken, so a misspelt key is reported
 // as unknown rather than passed over.
 function buildUsePattern(prefix) {
-  const prefixes = [prefix, 'shared'].map(escapeRegExp).join('|')
+  const prefixes = [prefix, 'shared']
+    .map((start) => escapeRegExp(start))
+    .join('|')
   return new RegExp(
     `(?<quote>['"\`])(?<group>(?:${prefixes})\\.(?:${COPY_KINDS.join('|')}))(?<rest>(?:\\.[\\w-]+)*)\\k<quote>`,
     'g'
@@ -95,7 +97,7 @@ function checkFile({ file, keys, groups }, knownKeys) {
 
 function checkEntry(key, files, prefix) {
   const shape = new RegExp(
-    `^${escapeRegExp(prefix)}\\.(?:${COPY_KINDS.join('|')})(?:\\.[a-z][A-Za-z0-9]*){1,2}$`
+    String.raw`^${escapeRegExp(prefix)}\.(?:${COPY_KINDS.join('|')})(?:\.[a-z][A-Za-z0-9]*){1,2}$`
   )
   if (!shape.test(key)) {
     return [
