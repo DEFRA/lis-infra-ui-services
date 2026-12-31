@@ -76,9 +76,9 @@
     {%- elif summary.text -%}
       {{ summary.text }}
     {%- elif totalPages > 1 -%}
-      Showing {{ startItem }} to {{ endItem }} of {{ totalItems }} results
+      {{ copy('shared.body.resultsRange', { start: startItem, end: endItem, total: totalItems }) }}
     {%- else -%}
-      Showing {{ totalItems }} result{{ "s" if totalItems != 1 else "" }}
+      {{ copy('shared.body.resultsTotal', { total: totalItems }) }}
     {%- endif -%}
   {%- endset -%}
 

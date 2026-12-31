@@ -1,24 +1,26 @@
+import { sharedCopy } from '../copy/index.js'
+
 export const pageNotFound = {
   view: 'error/page-not-found',
-  pageTitle: 'Page not found'
+  pageTitle: sharedCopy('shared.title.pageNotFound')
 }
 
 export const notAuthorised = {
   view: 'error/not-authorised',
-  pageTitle: 'Sorry, you are not authorised to view this page'
+  pageTitle: sharedCopy('shared.title.notAuthorised')
 }
 
 export const serviceUnavailable = {
   view: 'error/service-unavailable',
-  pageTitle: 'Sorry, the service is unavailable'
+  pageTitle: sharedCopy('shared.title.serviceUnavailable')
 }
 
 export const problemWithService = {
   view: 'error/problem-with-service',
-  pageTitle: 'Sorry, there is a problem with the service'
+  pageTitle: sharedCopy('shared.title.problemWithService')
 }
 
 export const currentlyUnavailable = {
   view: 'error/currently-unavailable',
-  pageTitle: 'Sorry, there is a problem with the service'
+  pageTitle: sharedCopy('shared.title.problemWithService')
 }

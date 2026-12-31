@@ -75,7 +75,7 @@
     {% endset %}
   {% endif %}
   {{ govukServiceNavigation({
-    serviceName: "Livestock Information",
+    serviceName: copy('shared.title.serviceName'),
     serviceUrl: serviceUrl,
     navigation: navigation,
     slots: {
@@ -89,12 +89,12 @@
     tag: {
       text: "Alpha"
     },
-    text: "This is a new service – your feedback will help us to improve it."
+    text: copy('shared.body.phaseBanner')
   }) }}
 {% endblock %}
 
 {% block pageTitle %}
-  {{ pageTitle }}{% if sectionName %} - {{ sectionName }}{% endif %} - Livestock Information
+  {{ pageTitle }}{% if sectionName %} - {{ sectionName }}{% endif %} - {{ copy('shared.title.serviceName') }}
 {% endblock %}
 
 {% block beforeContent %}

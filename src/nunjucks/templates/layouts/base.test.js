@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url'
 import nunjucks from 'nunjucks'
 import { describe, expect, test } from 'vitest'
 
+import { sharedCopy } from '../../../copy/index.js'
+
 const require = createRequire(import.meta.url)
 const govukRoot = path.join(
   path.dirname(require.resolve('govuk-frontend/package.json')),
@@ -17,12 +19,14 @@ const environment = new nunjucks.Environment(
   new nunjucks.FileSystemLoader([templatesRoot, componentsRoot, govukRoot]),
   { autoescape: true, trimBlocks: true, lstripBlocks: true }
 )
+environment.addGlobal('copy', sharedCopy)
 environment.addGlobal('getAssetPath', (asset) => `/${asset}`)
 
 function render(context = {}) {
   return environment.render('layouts/base.njk', {
     isSignedIn: true,
     logoutUrl: '/sign-out',
+    cookiesPath: '/cookies',
     navigation: [{ href: '/one', text: 'One' }],
     ...context
   })
@@ -33,6 +37,26 @@ function countOf(html, fragment) {
 }
 
 describe('base layout', () => {
+  test('ends the page title with the section, when there is one, and the service name', () => {
+    // Act
+    const html = render({ pageTitle: 'Holding details', sectionName: 'Cattle' })
+
+    // Assert
+    expect(html).toMatch(
+      /<title[^>]*>\s*Holding details - Cattle - Livestock Information\s*<\/title>/
+    )
+  })
+
+  test('names the service in the service navigation', () => {
+    // Act
+    const html = render({ serviceUrl: '/' })
+
+    // Assert
+    expect(html).toMatch(
+      /<a href="\/" class="govuk-service-navigation__link">\s*Livestock Information\s*<\/a>/
+    )
+  })
+
   test('renders one header landmark wrapping the header and service navigation', () => {
     // Act
     const html = render()
@@ -170,12 +194,28 @@ describe('base layout', () => {
     expect(html.slice(footerStart, footerEnd)).toContain('govuk-footer')
   })
 
+  test('links to the privacy notice, the cookies page and the accessibility statement in the footer', () => {
+    // Act
+    const html = render({ cookiesPath: '/cookies' })
+
+    // Assert
+    expect(html).toMatch(
+      /href="https:\/\/www\.gov\.uk\/help\/privacy-notice">\s*Privacy\s*<\/a>/
+    )
+    expect(html).toMatch(/href="\/cookies">\s*Cookies\s*<\/a>/)
+    expect(html).toMatch(
+      /href="https:\/\/www\.gov\.uk\/help\/accessibility-statement">\s*Accessibility statement\s*<\/a>/
+    )
+  })
+
   test('renders the sign out link when signed in', () => {
     // Act
     const html = render()
 
     // Assert
-    expect(html).toContain('href="/sign-out"')
+    expect(html).toContain(
+      '<a class="govuk-service-navigation__link" href="/sign-out">Sign out</a>'
+    )
   })
 
   test('does not render the sign out link when signed out', () => {

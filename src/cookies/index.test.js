@@ -13,6 +13,7 @@ import {
   isSameSiteRequest,
   toSameOriginPath
 } from './index.js'
+import { sharedCopy } from '../copy/index.js'
 import { csrfPlugin } from '../csrf/index.js'
 import { ERROR_CONTEXT_PLUGIN_NAME } from '../errors/index.js'
 
@@ -31,6 +32,7 @@ const environment = new nunjucks.Environment(
   ]),
   { autoescape: true }
 )
+environment.addGlobal('copy', sharedCopy)
 
 const essentialCookies = [
   {
@@ -125,6 +127,34 @@ describe('createCookiesPlugin()', () => {
     expect(response.result).not.toContain('govuk-notification-banner')
   })
 
+  test('GET /cookies explains what cookies are and what the essential ones do', async () => {
+    // Arrange
+    await createServer()
+
+    // Act
+    const response = await server.inject({ method: 'GET', url: '/cookies' })
+
+    // Assert
+    expect(response.result).toContain(
+      '<title>Cookies - Livestock Information</title>'
+    )
+    expect(response.result).toContain(
+      '<p class="govuk-body">Cookies are small files saved on your phone, tablet or computer when you visit a website.</p>'
+    )
+    expect(response.result).toContain(
+      '<p class="govuk-body">We use cookies to make this service work and to collect information about how you use it.</p>'
+    )
+    expect(response.result).toContain(
+      '<h2 class="govuk-heading-m">Essential cookies</h2>'
+    )
+    expect(response.result).toContain(
+      '<p class="govuk-body">Essential cookies keep your information secure while you use this service. We do not need to ask permission to use them.</p>'
+    )
+    expect(response.result).toMatch(
+      /<th[^>]*>Name<\/th>\s*<th[^>]*>Purpose<\/th>\s*<th[^>]*>Expires<\/th>/
+    )
+  })
+
   test('GET /cookies has no analytics section when the hub has no Google Tag Manager container', async () => {
     // Arrange
     await createServer()
@@ -149,15 +179,35 @@ describe('createCookiesPlugin()', () => {
     const response = await server.inject({ method: 'GET', url: '/cookies' })
 
     // Assert
-    expect(response.result).toContain('We use Google Analytics to do this.')
+    expect(response.result).toContain(
+      '<p class="govuk-body">With your permission, we may use analytics software to collect anonymised information about how you use this service, for example which pages you visit and how long you spend on them. This helps us improve the service.</p>'
+    )
+    expect(response.result).toContain(
+      '<p class="govuk-body">We use Google Analytics to do this. If you accept analytics cookies, it sets the following cookies.</p>'
+    )
     expect(response.result).toMatch(
       /<td class="govuk-table__cell">\s*_ga\s*<\/td>/
     )
+    expect(response.result).toContain(
+      'Checks if you have visited this service before, which helps us count how many people use it'
+    )
     expect(response.result).toContain('Names starting _ga_')
+    expect(response.result).toContain(
+      'Keeps track of your visit, such as which pages you have viewed'
+    )
+    expect(response.result.split('After 2 years')).toHaveLength(3)
     expect(response.result).toContain(
       'If you choose not to accept analytics cookies, we remove any that have already been set.'
     )
     expect(response.result).toContain('Analytics cookies (optional)')
+    expect(response.result).toContain(
+      'Do you want to accept analytics cookies?'
+    )
+    expect(response.result).toMatch(/<label[^>]*>\s*Yes\s*<\/label>/)
+    expect(response.result).toMatch(/<label[^>]*>\s*No\s*<\/label>/)
+    expect(response.result).toMatch(
+      /<button[^>]*>\s*Save cookie settings\s*<\/button>/
+    )
     expect(response.result).toMatch(/value="no"[^>]*checked/)
   })
 
@@ -191,7 +241,9 @@ describe('createCookiesPlugin()', () => {
 
     // Assert
     expect(response.result).toContain('You’ve set your cookie preferences.')
-    expect(response.result).toContain('href="/cattle/home?cph=1"')
+    expect(response.result).toContain(
+      '<a class="govuk-notification-banner__link" href="/cattle/home?cph=1">Go back to the page you were looking at</a>'
+    )
   })
 
   test('GET /cookies?saved=true falls back to the root for a foreign return path', async () => {

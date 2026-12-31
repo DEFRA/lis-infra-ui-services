@@ -7,6 +7,7 @@ import nunjucks from 'nunjucks'
 import assign from 'lodash/assign.js'
 import { test } from 'vitest'
 
+import { sharedCopy } from '../../../copy/index.js'
 import { queryString } from '../../query-string.js'
 
 const componentRoot = path.dirname(fileURLToPath(import.meta.url))
@@ -23,6 +24,7 @@ const environment = new nunjucks.Environment(
   ]),
   { autoescape: true, trimBlocks: true, lstripBlocks: true }
 )
+environment.addGlobal('copy', sharedCopy)
 environment.addFilter('assign', assign)
 environment.addFilter('queryString', queryString)
 

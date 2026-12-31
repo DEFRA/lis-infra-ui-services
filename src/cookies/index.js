@@ -1,4 +1,5 @@
 /** @import { Plugin, Request, ResponseToolkit } from '@hapi/hapi' */
+import { sharedCopy } from '../copy/index.js'
 import { CSRF_PLUGIN_NAME } from '../csrf/constants.js'
 import { isSameOriginRequest } from '../csrf/same-origin.js'
 import { withErrorContext } from '../errors/index.js'
@@ -14,7 +15,7 @@ import {
 } from './cookies-policy.js'
 
 const PLUGIN_NAME = 'lis-cookies'
-const PAGE_TITLE = 'Cookies'
+const PAGE_TITLE = sharedCopy('shared.title.cookies')
 const VIEW = 'cookies/index'
 // The sentence of the currently unavailable page, after the page's heading.
 const ERROR_CONTEXT = 'Cookie settings'

@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url'
 import nunjucks from 'nunjucks'
 import { describe, expect, test } from 'vitest'
 
+import { sharedCopy } from '../../../copy/index.js'
+
 const routesRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '..'
@@ -16,6 +18,7 @@ const environment = new nunjucks.Environment(
   new nunjucks.FileSystemLoader([routesRoot, layoutFixtureRoot]),
   { autoescape: true, trimBlocks: true, lstripBlocks: true }
 )
+environment.addGlobal('copy', sharedCopy)
 
 const errorPages = {
   contactHref: 'https://example.com/contact',
@@ -54,7 +57,7 @@ describe('error pages', () => {
       '<p class="govuk-body">Sorry, we could not find the page you were looking for.</p>'
     )
     expect(html).toContain(
-      '<p class="govuk-body">You might find what you\'re looking for by visiting:</p>'
+      '<p class="govuk-body">You might find what you&#39;re looking for by visiting:</p>'
     )
   })
 
