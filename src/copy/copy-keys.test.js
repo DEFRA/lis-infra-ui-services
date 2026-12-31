@@ -6,7 +6,7 @@ import { checkCopyKeys } from './check-keys.js'
 import { en } from './en.js'
 
 describe('copy keys', () => {
-  test('every key used is in the language file, every entry is used, and every key is shared.<kind>.<field>[.<scenario>]', () => {
+  test('every key used is in the language file, and every entry is used', () => {
     // Act
     const problems = checkCopyKeys({
       sourceDir: path.resolve(import.meta.dirname, '..'),

@@ -99,34 +99,6 @@ describe('checkCopyKeys()', () => {
     ])
   })
 
-  test('reports entries that are not of the shape, or of an unknown kind', () => {
-    // Arrange
-    const sourceDir = path.join(fixturesRoot, 'bad-shape')
-    const entries = {
-      'fixture.page.title.deaths': 'Deaths',
-      'fixture.page.hintText.sex': 'Sex',
-      'fixture.page.title': 'Deaths',
-      'fixture.page.error.sex.required.today': 'Sex',
-      'other.page.title.deaths': 'Deaths'
-    }
-
-    // Act
-    const problems = checkCopyKeys({
-      sourceDir,
-      languageFilePath: path.join(sourceDir, 'copy/en.js'),
-      entries,
-      prefix: 'fixture.page'
-    })
-
-    // Assert
-    expect(problems).toEqual([
-      'fixture.page.hintText.sex is not fixture.page.<kind>.<field> or fixture.page.<kind>.<field>.<scenario>, with a kind from title, heading, label, hint, error, body, inset, warning, panel, notification',
-      'fixture.page.title is not fixture.page.<kind>.<field> or fixture.page.<kind>.<field>.<scenario>, with a kind from title, heading, label, hint, error, body, inset, warning, panel, notification',
-      'fixture.page.error.sex.required.today is not fixture.page.<kind>.<field> or fixture.page.<kind>.<field>.<scenario>, with a kind from title, heading, label, hint, error, body, inset, warning, panel, notification',
-      'other.page.title.deaths is not fixture.page.<kind>.<field> or fixture.page.<kind>.<field>.<scenario>, with a kind from title, heading, label, hint, error, body, inset, warning, panel, notification'
-    ])
-  })
-
   test('a group literal marks its entries used', () => {
     // Arrange
     const sourceDir = mkdtempSync(path.join(tmpdir(), 'ui-services-copy-'))

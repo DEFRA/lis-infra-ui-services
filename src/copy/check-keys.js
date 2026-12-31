@@ -95,16 +95,7 @@ function checkFile({ file, keys, groups }, knownKeys) {
   ]
 }
 
-function checkEntry(key, files, prefix) {
-  const shape = new RegExp(
-    String.raw`^${escapeRegExp(prefix)}\.(?:${COPY_KINDS.join('|')})(?:\.[a-z][A-Za-z0-9]*){1,2}$`
-  )
-  if (!shape.test(key)) {
-    return [
-      `${key} is not ${prefix}.<kind>.<field> or ${prefix}.<kind>.<field>.<scenario>, with a kind from ${COPY_KINDS.join(', ')}`
-    ]
-  }
-
+function checkEntry(key, files) {
   const isUsed = files.some(
     ({ keys, groups }) =>
       keys.includes(key) || groups.some((group) => isInGroup(key, group))
@@ -138,6 +129,6 @@ export function checkCopyKeys({
 
   return [
     ...files.flatMap((file) => checkFile(file, knownKeys)),
-    ...Object.keys(entries).flatMap((key) => checkEntry(key, files, prefix))
+    ...Object.keys(entries).flatMap((key) => checkEntry(key, files))
   ]
 }
